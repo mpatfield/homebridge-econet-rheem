@@ -223,6 +223,13 @@ export class MQTT {
       this.client = undefined;
     }
 
+    const reconnectDelay = DELAYS[Math.min(this.reconnectCount, DELAYS.length - 1)];
+    if (reconnectDelay < MINUTE) {
+      this.log.ifDebug(strings.mqtt.reconnectSeconds, this.dependency.parentName, reconnectDelay / SECOND);
+    } else {
+      this.log.ifDebug(strings.mqtt.reconnectMinutes, this.dependency.parentName, reconnectDelay / MINUTE);
+    }
+
     this.reconnectCount++;
     if (this.reconnectCount % DELAYS.length === 0) {
       try {
@@ -246,13 +253,6 @@ export class MQTT {
       } catch (error) {
         this.log.ifDebug(LogType.ERROR, strings.http.reauthFailed, this.dependency.parentName, JSON.stringify(error));
       }
-    }
-
-    const reconnectDelay = DELAYS[Math.min(this.reconnectCount, DELAYS.length - 1)];
-    if (reconnectDelay < MINUTE) {
-      this.log.ifDebug(strings.mqtt.reconnectSeconds, this.dependency.parentName, reconnectDelay / SECOND);
-    } else {
-      this.log.ifDebug(strings.mqtt.reconnectMinutes, this.dependency.parentName, reconnectDelay / MINUTE);
     }
 
     setTimeout(() => {
