@@ -109,5 +109,6 @@ export type ThermostatData = EquipmentData & {
 export type WaterHeaterData = EquipmentData & {
   '@RUNNING'?: string,
   '@ENABLED'?: NumberValue,
+  '@MODE'?: Mode,
   '@HOTWATER'?: string;
 }

@@ -117,6 +117,8 @@ const en = {
     idle: '%s is idle', // device name
     enabled: '%s is enabled', // device name
     enabledSet: 'Setting %s to enabled…', // device name
+    mode: '%s mode is %s', // device name, mode name
+    modeSet: 'Setting %s mode to %s…', // device name, mode name
     running: '%s is heating', // device name
     totalConsumption: '%s consumption is %dkWh', // accessory name, value
   },
