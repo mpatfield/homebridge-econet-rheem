@@ -1,4 +1,5 @@
 import axios, { AxiosRequestConfig, AxiosResponse, isAxiosError } from 'axios';
+import { setTimeout as setTimeoutAsync } from 'node:timers/promises';
 
 import { DeviceAuth, UserAuth } from './auth.js';
 
@@ -53,6 +54,8 @@ export class EconetApi {
 
   private readonly log: Log;
 
+  private readonly abortController = new AbortController();
+
   private userAuth?: UserAuth;
   private retryIndex: number = 0;
 
@@ -95,6 +98,11 @@ export class EconetApi {
     return equipmentsData;
   }
 
+  public static teardown() {
+    EconetApi.instance?.abortController.abort();
+    EconetApi.instance = undefined;
+  }
+
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private async httpRequest<T = any>(
     caller: string, 
@@ -108,12 +116,12 @@ export class EconetApi {
       url = url.replace('%s', param ?? '');
     });
 
-    let config: AxiosRequestConfig;
+    const config: AxiosRequestConfig = { timeout: HTTP_TIMEOUT, signal: this.abortController.signal };
     if (this.userAuth?.token && url !== AUTH_USER_URL) {
       const headers = { ...BASE_HEADERS, 'ClearBlade-UserToken': this.userAuth?.token };
-      config = { headers: headers, timeout: HTTP_TIMEOUT };
+      config.headers = headers;
     } else {
-      config = { headers: BASE_HEADERS, timeout: HTTP_TIMEOUT };
+      config.headers = BASE_HEADERS;
     }
 
     try {
@@ -143,6 +151,10 @@ export class EconetApi {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private async retryHTTPIfPossible<T = any>(err: unknown, caller: string, retry: () => (Promise<T | undefined>)): Promise<T | undefined> {
 
+    if (this.abortController.signal.aborted) {
+      return undefined;
+    }
+
     if (!isAxiosError(err)) {
       this.log.warning(`${caller}() —`, (err as Error).message);
       return undefined;
@@ -159,7 +171,7 @@ export class EconetApi {
 
     if (!shouldRetry) {
 
-      if (err.response?.status === 400) {
+      if (!this.abortController.signal.aborted && err.response?.status === 400) {
         this.userAuth = undefined;
         await UserAuth.reset();
       }
@@ -175,7 +187,15 @@ export class EconetApi {
       this.log.ifDebug(strings.http.retryInMinutes, retryDelay / MINUTE);
     }
 
-    await new Promise(resolve => setTimeout(resolve, retryDelay));
+    try {
+      await setTimeoutAsync(retryDelay, undefined, { signal: this.abortController.signal });
+    } catch {
+      // Nothing
+    }    
+
+    if (this.abortController.signal.aborted) {
+      return undefined;
+    }
 
     this.retryIndex += 1;
 

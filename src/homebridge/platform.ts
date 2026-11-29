@@ -63,6 +63,7 @@ export class EconetRheemPlatform implements DynamicPlatformPlugin {
     this.accessories.forEach( accessory => {
       accessory.teardown();
     });
+    EconetApi.teardown();
   }
   
   private async setup(): Promise<void> {
