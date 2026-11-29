@@ -54,6 +54,10 @@
               "title": "${config.title.featureHealth}",
               "type": "boolean"
             },
+            "featureModes": {
+              "title": "${config.title.featureModes}",
+              "type": "boolean"
+            },
             "featureValve": {
               "title": "${config.title.featureValve}",
               "type": "boolean"
@@ -192,6 +196,13 @@
                     {
                       "key": "devices[].ignore",
                       "flex": "0 0 33%"
+                    },
+                    {
+                      "key": "devices[].featureModes",
+                      "flex": "0 0 33%",
+                      "condition": {
+                        "functionBody": "const device = model.devices?.[arguments[1]]; return device?.ignore !== true && device?.type?.startsWith('WH_');"
+                      }
                     },
                     {
                       "key": "devices[].featureValve",

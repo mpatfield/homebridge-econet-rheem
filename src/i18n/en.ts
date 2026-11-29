@@ -48,9 +48,10 @@ const en = {
       email: 'Email',
       enableHistory: 'History (Eve)',
       featureAlert: 'Alert Sensor',
-      featureValve: 'Valve Sensor',
       featureEnergy: 'Total Consumption (Eve)',
       featureHealth: 'Health (Eve)',
+      featureModes: 'Enable Mode Switcher',
+      featureValve: 'Valve Sensor',
       ignore: 'Remove from HomeKit',
       password: 'Password',
       serialNumber: 'Serial Number',
@@ -133,6 +134,8 @@ const en = {
     idle: '%s is idle', // device name
     enabled: '%s is enabled', // device name
     enabledSet: 'Setting %s to enabled…', // device name
+    mode: '%s mode is %s', // device name, mode name
+    modeSet: 'Setting %s mode to %s…', // device name, mode name
     running: '%s is heating', // device name
     valve: '%s Valve', // device name
     valveClosed: '%s shut-off valve is closed', // device name

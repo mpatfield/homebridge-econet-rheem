@@ -6,6 +6,7 @@ import { OnUpdateHandler } from '../abstract/base.js';
 
 import { AlertSensorAccessoryAddon } from '../addon/alert.js';
 import { HealthAccessoryAddon } from '../addon/health.js';
+import { ModeSwitcherAccessoryAddon } from '../addon/modes.js';
 import { ShutOffValveAccessoryAddon } from '../addon/valve.js';
 
 import { strings } from '../../i18n/i18n.js';
@@ -111,6 +112,21 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
       new ShutOffValveAccessoryAddon(valveDependency, data['@VALVESTATUS']?.value === 1);
     } else {
       ShutOffValveAccessoryAddon.cleanupUnused(dependency.platformAccessory);
+    }
+
+    if (dependency?.device?.featureModes === true && data['@MODE'] !== undefined) {
+      const enabled = active === dependency.Characteristic.Active.ACTIVE;
+      const addonDependency = {
+        name: this.name,
+        isDeviceAuth: this.isDeviceAuth,
+        setUpdateHandler: this.setUpdateHandler.bind(this),
+        onSet: this.onSet.bind(this),
+        publishPayload: this.publishPayload.bind(this),
+        ...dependency,
+      };
+      new ModeSwitcherAccessoryAddon(addonDependency, data['@MODE'], enabled);
+    } else {
+      ModeSwitcherAccessoryAddon.cleanupUnused(dependency.platformAccessory);
     }
   }
 
