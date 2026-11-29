@@ -72,6 +72,15 @@
           ]
         }
       },
+      "excludedSerialNumbers": {
+        "title": "${config.title.excludedSerialNumbers}",
+        "description": "${config.description.excludedSerialNumbers}",
+        "type": "array",
+        "items": {
+          "type": "string",
+          "title": "${config.title.serialNumber}"
+        }
+      },
       "enableHistory": {
         "title": "${config.title.enableHistory}",
         "type": "boolean"
@@ -161,6 +170,9 @@
               ]
             }
           ]
+        },
+        {
+          "key": "excludedSerialNumbers"
         }
       ]
     }

@@ -19,6 +19,7 @@ const en = {
 
     description: {
       account: 'Dedicated account recommended. See documentation.',
+      excludedSerialNumbers: 'Water heaters and thermostats with these serial numbers are not added to HomeKit.',
       waterHeaters: 'Providing additional details gives a better experience. See wiki for more info.',
     },
 
@@ -39,6 +40,7 @@ const en = {
       disableLogging: 'Disable Logging',
       email: 'Email',
       enableHistory: 'Enable History',
+      excludedSerialNumbers: 'Excluded Serial Numbers',
       password: 'Password',
       serialNumber: 'Serial Number',
       waterHeaters: 'Water Heater Details',
@@ -86,6 +88,7 @@ const en = {
 
   startup: {
     badConfig: 'One or more required variables are missing from the config. Please check the documentation.',
+    excludedEquipment: 'Skipping excluded device:',
     newEquipment: 'Adding new device:',
     noEquipment: 'No equipment found',
     removeDevice: 'Removing device:',

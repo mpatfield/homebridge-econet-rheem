@@ -104,6 +104,8 @@ export class EconetRheemPlatform implements DynamicPlatformPlugin {
 
     const keepSerials = new Set<string>();
 
+    const excludedSerials = new Set((this.config.excludedSerialNumbers ?? []).map(serialNumber => serialNumber.trim()));
+
     const userAuth = UserAuth.load(email);
     if (userAuth === undefined) {
       this.log.error('User auth object is missing');
@@ -113,6 +115,11 @@ export class EconetRheemPlatform implements DynamicPlatformPlugin {
     for (const equipmentData of equipmentsData) {
 
       const name = equipmentData['@NAME']?.value ?? equipmentData.device_type;
+
+      if (excludedSerials.has(equipmentData.serial_number)) {
+        this.log.ifDebug(strings.startup.excludedEquipment, name);
+        continue;
+      }
 
       let platformAccessory = this.platformAccessories.get(equipmentData.serial_number);
       if (!platformAccessory) {
