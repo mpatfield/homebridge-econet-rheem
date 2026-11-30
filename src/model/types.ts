@@ -12,7 +12,7 @@ import { DeviceAuth, UserAuth } from './auth.js';
 export type PlatformConfig = HBPlatformConfig & {
   email: string,
   password: string,
-  devices?: DeviceDetails[]
+  devices?: DeviceDetails[],
   enableHistory?: boolean,
   disableLogging?: boolean,
   debug?: boolean,
@@ -21,6 +21,7 @@ export type PlatformConfig = HBPlatformConfig & {
 export type DeviceDetails = {
   type?: DeviceType,
   serialNumber: string,
+  ignore?: boolean,
   deviceName: string,
   activeKey: string
 }
