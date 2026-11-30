@@ -19,29 +19,31 @@ const en = {
 
     description: {
       account: 'Dedicated account recommended. See documentation.',
-      waterHeaters: 'Providing additional details gives a better experience. See wiki for more info.',
+      deviceFeatures: 'Providing additional details gives a better experience. See wiki for more info.',
     },
 
     enumNames: {
-      waterHeaterElectricTank: 'Electric Tank',
-      waterHeaterHeatPump: 'Heat Pump',
-      waterHeaterTankless: 'Tankless',
+      thermostat: 'Thermostat',
+      waterHeaterElectricTank: 'Electric Tank Water Heater',
+      waterHeaterHeatPump: 'Heat Pump Water Heater',
+      waterHeaterTankless: 'Tankless Water Heater',
     },
 
     needed: 'You will need your Rheem username and password',
     support: 'For documentation and support please visit %s', // url
-    thankYou: 'Thank you for installing Homebridge Econet Rheem',
+    thankYou: 'Thank you for installing Homebridge EcoNet Rheem',
 
     title: {
       activeKey: 'Active Key',
       device: 'Device',
+      deviceFeatures: 'Device Features',
       deviceName: 'Device Name',
       disableLogging: 'Disable Logging',
       email: 'Email',
       enableHistory: 'Enable History',
+      ignore: 'Remove from Homebridge / HomeKit',
       password: 'Password',
       serialNumber: 'Serial Number',
-      waterHeaters: 'Water Heater Details',
       type: 'Type',
     },
   },
@@ -67,7 +69,7 @@ const en = {
     reauthFailed: '%s failed to reauthenticate', // device name
     retryInMinutes: 'Request failed. Retrying in %d minutes…', // number
     retryInSeconds: 'Request failed. Retrying in %d seconds…', // number
-    retryFailed: 'Unable to retry %s. You may need to restart the Econet Rheem plugin.', // request name
+    retryFailed: 'Unable to retry %s. You may need to restart the EcoNet Rheem plugin.', // request name
   },
 
   mqtt: {
@@ -86,6 +88,7 @@ const en = {
 
   startup: {
     badConfig: 'One or more required variables are missing from the config. Please check the documentation.',
+    ignoredDevice: 'Skipping ignored device:',
     newEquipment: 'Adding new device:',
     noEquipment: 'No equipment found',
     removeDevice: 'Removing device:',

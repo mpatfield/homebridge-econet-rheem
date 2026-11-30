@@ -115,6 +115,12 @@ export class EconetRheemPlatform implements DynamicPlatformPlugin {
 
       const name = equipmentData['@NAME']?.value ?? equipmentData.device_type;
 
+      const device = devices.find( (device) => device.serialNumber === equipmentData.serial_number);
+      if (device?.ignore === true) {
+        this.log.ifDebug(strings.startup.ignoredDevice, name);
+        continue;
+      }
+
       let platformAccessory = this.platformAccessories.get(equipmentData.serial_number);
       if (!platformAccessory) {
 
@@ -136,7 +142,6 @@ export class EconetRheemPlatform implements DynamicPlatformPlugin {
 
       let deviceAuth: DeviceAuth | undefined; 
 
-      const device = devices.find( (device) => device.serialNumber === equipmentData.serial_number);
       if (device !== undefined) {
 
         deviceAuth = DeviceAuth.load(equipmentData.serial_number, email);
