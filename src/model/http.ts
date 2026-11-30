@@ -87,7 +87,7 @@ export class EconetApi {
 
     for (const equipmentData of equipmentsData.values()) {
       const device = dependency.devices.find( (device) => device.serialNumber === equipmentData.serial_number);
-      if (device !== undefined) {
+      if (device !== undefined && device.ignore !== true) {
         const deviceAuth = DeviceAuth.load(device.serialNumber, dependency.email);
         if (deviceAuth === undefined || deviceAuth.isExpired) {
           await api.authenticateDevice(device);

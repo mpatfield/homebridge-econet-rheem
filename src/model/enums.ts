@@ -9,6 +9,7 @@ export enum EquipmentType {
 }
 
 export enum DeviceType {
+  THERMOSTAT = 'HVAC',
   WH_ELECTRIC_TANK = 'WH_ELECTRIC_TANK',
   WH_HEAT_PUMP = 'WH_HEAT_PUMP',
   WH_TANKLESS = 'WH_TANKLESS',
