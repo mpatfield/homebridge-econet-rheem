@@ -40,6 +40,10 @@
               "title": "${config.title.ignore}",
               "type": "boolean"
             },
+            "featureModes": {
+              "title": "${config.title.featureModes}",
+              "type": "boolean"
+            },
             "deviceName": {
               "type": "string",
               "title": "${config.title.deviceName}"
@@ -164,6 +168,13 @@
                     {
                       "key": "devices[].ignore",
                       "flex": "1 1 auto"
+                    },
+                    {
+                      "key": "devices[].featureModes",
+                      "flex": "1 1 auto",
+                      "condition": {
+                        "functionBody": "return model.devices?.[arguments[1]]?.ignore !== true;"
+                      }
                     }
                   ]
                 },

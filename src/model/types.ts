@@ -22,8 +22,9 @@ export type DeviceDetails = {
   type?: DeviceType,
   serialNumber: string,
   ignore?: boolean,
-  deviceName: string,
-  activeKey: string
+  featureModes?: boolean,
+  deviceName?: string,
+  activeKey?: string
 }
 
 export type AccessoryDependency = {
@@ -84,6 +85,7 @@ export type EquipmentData = {
   device_name: string,
   mac_address: string,
   '@ALERTCOUNT'?: number,
+  '@MODE'?: Mode,
   '@NAME'?: StringValue,
   '@RUNNINGSTATUS'?: StringValue,
   '@SETPOINT'?: Setpoint,
@@ -100,7 +102,6 @@ type Mode = {
 }
 
 export type ThermostatData = EquipmentData & {
-  '@MODE'?: Mode,
   '@HUMIDITY'?: NumberValue,
   '@COOLSETPOINT'?: Setpoint,
   '@HEATSETPOINT'?: Setpoint,
@@ -110,6 +111,5 @@ export type ThermostatData = EquipmentData & {
 export type WaterHeaterData = EquipmentData & {
   '@RUNNING'?: string,
   '@ENABLED'?: NumberValue,
-  '@MODE'?: Mode,
   '@HOTWATER'?: string;
 }

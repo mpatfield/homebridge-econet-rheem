@@ -84,8 +84,10 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
       this.onUpdate(CustomCharacteristicKey.AmbientTemperature, value);
     });
 
-    this.enabled = active === dependency.Characteristic.Active.ACTIVE;
-    this.setupModeSwitches(dependency, data);
+    if (dependency.device?.featureModes === true) {
+      this.enabled = active === dependency.Characteristic.Active.ACTIVE;
+      this.setupModeSwitches(dependency, data);
+    }
   }
 
   private setupModeSwitches(dependency: AccessoryDependency, data: WaterHeaterData) {
