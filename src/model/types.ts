@@ -96,7 +96,7 @@ type ModeConstraints = {
   enumText?: string[];
 }
 
-type Mode = {
+export type Mode = {
   constraints?: ModeConstraints;
   value?: number;
 }

@@ -1,8 +1,10 @@
-import { CharacteristicSetHandler, CharacteristicValue, PrimitiveTypes, Service } from 'homebridge';
+import { PrimitiveTypes } from 'homebridge';
 
 import { TemperatureControlAccessory, TemperatureDefaults } from './temperatureControl.js';
 
 import { OnUpdateHandler } from '../abstract/base.js';
+
+import { ModeSwitcherAccessoryAddon } from '../addon/modes.js';
 
 import { strings } from '../../i18n/i18n.js';
 
@@ -16,11 +18,7 @@ const DEFAULT_SETPOINT = 50;
 const DEFAULT_LOWER_LIMIT = 35;
 const DEFAULT_UPPER_LIMIT = 65;
 
-const MODE_SWITCH_SUBTYPE_PREFIX = 'mode-';
-
 type TemperatureEntry = { temperature: number, timestamp: number }
-
-type ModeSwitch = { index: number, service: Service }
 
 export class WaterHeaterAccessory extends TemperatureControlAccessory {
 
@@ -29,11 +27,6 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
   }
 
   private lastTemperatureEntry?: TemperatureEntry;
-
-  private readonly modeNames: string[] = [];
-  private readonly modeSwitches: ModeSwitch[] = [];
-  private currentMode?: number;
-  private enabled = false;
 
   constructor(dependency: AccessoryDependency, data: WaterHeaterData) {
     super(dependency, data, TemperatureDefaults(DEFAULT_SETPOINT, DEFAULT_LOWER_LIMIT, DEFAULT_UPPER_LIMIT));
@@ -84,130 +77,20 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
       this.onUpdate(CustomCharacteristicKey.AmbientTemperature, value);
     });
 
-    if (dependency.device?.featureModes === true) {
-      this.enabled = active === dependency.Characteristic.Active.ACTIVE;
-      this.setupModeSwitches(dependency, data);
+    if (dependency?.device?.featureModes === true && data['@MODE'] !== undefined) {
+      const enabled = active === dependency.Characteristic.Active.ACTIVE;
+      const addonDependency = {
+        name: this.name,
+        isDeviceAuth: this.isDeviceAuth,
+        setUpdateHandler: this.setUpdateHandler,
+        onSet: this.onSet,
+        publishPayload: this.publishPayload,
+        ...dependency,
+      };
+      new ModeSwitcherAccessoryAddon(addonDependency, data['@MODE'], enabled);
+    } else {
+      ModeSwitcherAccessoryAddon.cleanupUnused(dependency.platformAccessory);
     }
-  }
-
-  private setupModeSwitches(dependency: AccessoryDependency, data: WaterHeaterData) {
-
-    // Modes are set with the user connection's @MODE key, which has no known device connection equivalent
-    const enumText = this.isDeviceAuth ? [] : (data['@MODE']?.constraints?.enumText ?? []);
-
-    enumText.forEach((text, index) => {
-
-      const name = this.formatModeName(text);
-      this.modeNames.push(name);
-
-      // Off is covered by the Active characteristic
-      if (name.length === 0 || name.toUpperCase() === 'OFF') {
-        return;
-      }
-
-      const subtype = `${MODE_SWITCH_SUBTYPE_PREFIX}${index}`;
-
-      let service = this.platformAccessory.getServiceById(dependency.Service.Switch, subtype);
-      if (!service) {
-        service = this.platformAccessory.addService(dependency.Service.Switch, name, subtype);
-        service.addOptionalCharacteristic(dependency.Characteristic.ConfiguredName);
-        service.setCharacteristic(dependency.Characteristic.ConfiguredName, name);
-      }
-
-      service.getCharacteristic(dependency.Characteristic.On)
-        .onGet(() => this.isModeOn(index))
-        .onSet(this.bindOnSetMode(index));
-
-      this.modeSwitches.push({ index, service });
-    });
-
-    const subtypes = new Set(this.modeSwitches.map(modeSwitch => modeSwitch.service.subtype));
-    this.platformAccessory.services
-      .filter(service => service.UUID === dependency.Service.Switch.UUID
-        && service.subtype?.startsWith(MODE_SWITCH_SUBTYPE_PREFIX)
-        && !subtypes.has(service.subtype))
-      .forEach(service => this.platformAccessory.removeService(service));
-
-    if (this.modeSwitches.length === 0) {
-      return;
-    }
-
-    this.currentMode = data['@MODE']?.value;
-    this.updateModeSwitches();
-
-    this.setUpdateHandler(MQTTKeys(MQTTKey.UNKNOWN, MQTTKey.MODE_U), this.bindOnUpdateMode());
-    this.setUpdateHandler(MQTTKeys(MQTTKey.ENABLED_D, MQTTKey.ENABLED_U), async (value: PrimitiveTypes) => {
-      this.enabled = value === 1;
-      this.updateModeSwitches();
-    });
-  }
-
-  private formatModeName(text: string): string {
-
-    const name = text.trim().replace(/\s+/g, ' ');
-
-    if (name !== name.toUpperCase()) {
-      return name;
-    }
-
-    return name.toLowerCase().replace(/\b\w/g, letter => letter.toUpperCase());
-  }
-
-  private isModeOn(index: number): boolean {
-    return this.enabled && this.currentMode === index;
-  }
-
-  private updateModeSwitches() {
-    for (const modeSwitch of this.modeSwitches) {
-      modeSwitch.service.updateCharacteristic(this.Characteristic.On, this.isModeOn(modeSwitch.index));
-    }
-  }
-
-  private bindOnSetMode(index: number): CharacteristicSetHandler {
-    return (async (value: CharacteristicValue) => {
-
-      if (value !== true) {
-        // There is no "no mode" state, so the current mode can't be switched off. Use Active to turn the water heater off.
-        if (this.isModeOn(index)) {
-          setTimeout(() => this.updateModeSwitches(), 100);
-        }
-        return;
-      }
-
-      if (this.isModeOn(index)) {
-        return;
-      }
-
-      this.logIfDesired(strings.waterHeater.modeSet, this.modeNames[index]);
-
-      this.currentMode = index;
-      this.enabled = true;
-      this.onUpdate(HKCharacteristicKey.Active, this.Characteristic.Active.ACTIVE);
-      this.updateModeSwitches();
-
-      this.publishPayload({ [MQTTKey.MODE_U]: index, [MQTTKey.ENABLED_U]: 1 });
-
-    }).bind(this);
-  }
-
-  private bindOnUpdateMode(): OnUpdateHandler {
-    return (async (value: PrimitiveTypes) => {
-
-      if (typeof value !== 'number') {
-        this.log.error(strings.accessory.badValue, this.name, 'number', MQTTKey.MODE_U, `${JSON.stringify(value)}`);
-        return;
-      }
-
-      if (value === this.currentMode) {
-        return;
-      }
-
-      this.currentMode = value;
-      this.updateModeSwitches();
-
-      this.logIfDesired(strings.waterHeater.mode, this.modeNames[value] ?? value.toString());
-
-    }).bind(this);
   }
 
   private getRecoveryRate(temperature: number): number {
