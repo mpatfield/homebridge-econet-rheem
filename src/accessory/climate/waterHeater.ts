@@ -4,6 +4,8 @@ import { TemperatureControlAccessory, TemperatureDefaults } from './temperatureC
 
 import { OnUpdateHandler } from '../abstract/base.js';
 
+import { ModeSwitcherAccessoryAddon } from '../addon/modes.js';
+
 import { strings } from '../../i18n/i18n.js';
 
 import { AccessoryType, CustomCharacteristicKey, EveCharacteristicKey, HKCharacteristicKey, MQTTKey, MQTTKeys } from '../../model/enums.js';
@@ -74,6 +76,21 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
     this.setup(CustomCharacteristicKey.AmbientTemperature, startingAmbientTemperature, MQTTKeys(MQTTKey.AMBIENT_TEMP_D, MQTTKey.UNDEFINED), async (value) => {
       this.onUpdate(CustomCharacteristicKey.AmbientTemperature, value);
     });
+
+    if (dependency?.device?.featureModes === true && data['@MODE'] !== undefined) {
+      const enabled = active === dependency.Characteristic.Active.ACTIVE;
+      const addonDependency = {
+        name: this.name,
+        isDeviceAuth: this.isDeviceAuth,
+        setUpdateHandler: this.setUpdateHandler,
+        onSet: this.onSet,
+        publishPayload: this.publishPayload,
+        ...dependency,
+      };
+      new ModeSwitcherAccessoryAddon(addonDependency, data['@MODE'], enabled);
+    } else {
+      ModeSwitcherAccessoryAddon.cleanupUnused(dependency.platformAccessory);
+    }
   }
 
   private getRecoveryRate(temperature: number): number {

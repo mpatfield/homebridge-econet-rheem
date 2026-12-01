@@ -19,7 +19,7 @@ const en = {
 
     description: {
       account: 'Dedicated account recommended. See documentation.',
-      deviceFeatures: 'Providing additional details gives a better experience. See wiki for more info.',
+      deviceFeatures: 'Enable or disable features for a specific device',
     },
 
     enumNames: {
@@ -41,6 +41,7 @@ const en = {
       disableLogging: 'Disable Logging',
       email: 'Email',
       enableHistory: 'Enable History',
+      featureModes: 'Enable Mode Switcher',
       ignore: 'Remove from Homebridge / HomeKit',
       password: 'Password',
       serialNumber: 'Serial Number',
@@ -120,6 +121,8 @@ const en = {
     idle: '%s is idle', // device name
     enabled: '%s is enabled', // device name
     enabledSet: 'Setting %s to enabled…', // device name
+    mode: '%s mode is %s', // device name, mode name
+    modeSet: 'Setting %s mode to %s…', // device name, mode name
     running: '%s is heating', // device name
     totalConsumption: '%s consumption is %dkWh', // accessory name, value
   },

@@ -22,8 +22,9 @@ export type DeviceDetails = {
   type?: DeviceType,
   serialNumber: string,
   ignore?: boolean,
-  deviceName: string,
-  activeKey: string
+  featureModes?: boolean,
+  deviceName?: string,
+  activeKey?: string
 }
 
 export type AccessoryDependency = {
@@ -84,6 +85,7 @@ export type EquipmentData = {
   device_name: string,
   mac_address: string,
   '@ALERTCOUNT'?: number,
+  '@MODE'?: Mode,
   '@NAME'?: StringValue,
   '@RUNNINGSTATUS'?: StringValue,
   '@SETPOINT'?: Setpoint,
@@ -94,13 +96,12 @@ type ModeConstraints = {
   enumText?: string[];
 }
 
-type Mode = {
+export type Mode = {
   constraints?: ModeConstraints;
   value?: number;
 }
 
 export type ThermostatData = EquipmentData & {
-  '@MODE'?: Mode,
   '@HUMIDITY'?: NumberValue,
   '@COOLSETPOINT'?: Setpoint,
   '@HEATSETPOINT'?: Setpoint,
