@@ -23,6 +23,7 @@ export type DeviceDetails = {
   serialNumber: string,
   ignore?: boolean,
   featureModes?: boolean,
+  featureEnergy?: boolean,
   deviceName?: string,
   activeKey?: string
 }
@@ -54,6 +55,10 @@ export type DeviceTokenData = {
 
 type LocationData = {
   equiptments: EquipmentData[],
+}
+
+export type EnergyUsageResponse = {
+  results?: { energy_usage?: { data?: { name: string, value: number }[] } },
 }
 
 export type LocationsResponse = {

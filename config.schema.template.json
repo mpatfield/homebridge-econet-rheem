@@ -44,6 +44,10 @@
               "title": "${config.title.featureModes}",
               "type": "boolean"
             },
+            "featureEnergy": {
+              "title": "${config.title.featureEnergy}",
+              "type": "boolean"
+            },
             "deviceName": {
               "type": "string",
               "title": "${config.title.deviceName}"
@@ -174,6 +178,13 @@
                       "flex": "1 1 auto",
                       "condition": {
                         "functionBody": "return model.devices?.[arguments[1]]?.ignore !== true;"
+                      }
+                    },
+                    {
+                      "key": "devices[].featureEnergy",
+                      "flex": "1 1 auto",
+                      "condition": {
+                        "functionBody": "const device = model.devices?.[arguments[1]]; return device?.ignore !== true && device?.type?.startsWith('WH_') && !device?.deviceName;"
                       }
                     }
                   ]
