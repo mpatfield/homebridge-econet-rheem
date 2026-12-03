@@ -18,7 +18,7 @@ import getVersion from '../../tools/version.js';
 
 export type OnUpdateHandler = (value: PrimitiveTypes) => (Promise<void>);
 
-type ValueOrObject<T> = T | { value: T };
+export type ValueOrObject<T> = T | { value: T };
 
 export type NumberCallback = (value: number) => void;
 

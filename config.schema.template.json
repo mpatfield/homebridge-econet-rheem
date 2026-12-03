@@ -44,6 +44,25 @@
               "title": "${config.title.featureEnergy}",
               "type": "boolean"
             },
+            "featureAlert": {
+              "title": "${config.title.featureAlert}",
+              "type": "boolean"
+            },
+            "alertSensorType": {
+              "title": "${config.title.alertSensorType}",
+              "type": "string",
+              "default": "contact",
+              "enum": [ "contact", "leak", "motion", "occupancy" ],
+              "enumNames": [ "${config.enumNames.alertContact}", "${config.enumNames.alertLeak}", "${config.enumNames.alertMotion}", "${config.enumNames.alertOccupancy}" ]
+            },
+            "featureShutOffValve": {
+              "title": "${config.title.featureShutOffValve}",
+              "type": "boolean"
+            },
+            "featureHealth": {
+              "title": "${config.title.featureHealth}",
+              "type": "boolean"
+            },
             "deviceName": {
               "type": "string",
               "title": "${config.title.deviceName}"
@@ -175,6 +194,35 @@
                       "condition": {
                         "functionBody": "const device = model.devices?.[arguments[1]]; return device?.ignore !== true && device?.type?.startsWith('WH_') && device?.deviceName === undefined && device?.activeKey === undefined"
                       }
+                    }
+                  ]
+                },
+                {
+                  "type": "div",
+                  "displayFlex": true,
+                  "flex-direction": "row",
+                  "condition": {
+                    "functionBody": "const device = model.devices?.[arguments[1]]; return device?.ignore !== true && device?.type?.startsWith('WH_');"
+                  },
+                  "items": [
+                    {
+                      "key": "devices[].featureAlert",
+                      "flex": "1 1 auto"
+                    },
+                    {
+                      "key": "devices[].alertSensorType",
+                      "flex": "1 1 auto",
+                      "condition": {
+                        "functionBody": "return model.devices?.[arguments[1]]?.featureAlert === true;"
+                      }
+                    },
+                    {
+                      "key": "devices[].featureShutOffValve",
+                      "flex": "1 1 auto"
+                    },
+                    {
+                      "key": "devices[].featureHealth",
+                      "flex": "1 1 auto"
                     }
                   ]
                 },
