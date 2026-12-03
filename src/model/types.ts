@@ -3,7 +3,7 @@ import { PlatformAccessory, PlatformConfig as HBPlatformConfig } from 'homebridg
 export type ServiceType = typeof import('homebridge').Service;
 export type CharacteristicType = typeof import('homebridge').Characteristic;
 
-import { DeviceType, EquipmentType } from './enums.js';
+import { AlertSensorType, DeviceType, EquipmentType } from './enums.js';
 
 import { History } from './history.js';
 import { Log } from '../tools/log.js';
@@ -23,6 +23,10 @@ export type DeviceDetails = {
   serialNumber: string,
   ignore?: boolean,
   featureModes?: boolean,
+  featureAlert?: boolean,
+  alertSensorType?: AlertSensorType,
+  featureShutOffValve?: boolean,
+  featureHealth?: boolean,
   deviceName?: string,
   activeKey?: string
 }
@@ -111,5 +115,8 @@ export type ThermostatData = EquipmentData & {
 export type WaterHeaterData = EquipmentData & {
   '@RUNNING'?: string,
   '@ENABLED'?: NumberValue,
+  '@TANK'?: NumberValue,
+  '@COMBUSTION'?: NumberValue,
+  '@VALVESTATUS'?: unknown,
   '@HOTWATER'?: string;
 }
