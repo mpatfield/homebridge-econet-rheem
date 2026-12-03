@@ -8,6 +8,8 @@ const en = {
 
   characteristic: {
     ambientTemperature: 'Ambient Temperature',
+    compressorHealth: 'Compressor Health',
+    elementHealth: 'Element Health',
     hotWaterAvailable: 'Hot Water',
     recoveryRate: 'Recovery Rate',
     recoveryRateUnits: '° per hour',
@@ -19,10 +21,14 @@ const en = {
 
     description: {
       account: 'Dedicated account recommended. See documentation.',
-      deviceFeatures: 'Providing additional details gives a better experience. See wiki for more info.',
+      deviceFeatures: 'Enable or disable features for a specific device',
     },
 
     enumNames: {
+      alertContact: 'Contact Sensor',
+      alertLeak: 'Leak Sensor',
+      alertMotion: 'Motion Sensor',
+      alertOccupancy: 'Occupancy Sensor',
       thermostat: 'Thermostat',
       waterHeaterElectricTank: 'Electric Tank Water Heater',
       waterHeaterHeatPump: 'Heat Pump Water Heater',
@@ -35,12 +41,17 @@ const en = {
 
     title: {
       activeKey: 'Active Key',
+      alertSensorType: 'Alert Sensor Type',
       device: 'Device',
       deviceFeatures: 'Device Features',
       deviceName: 'Device Name',
       disableLogging: 'Disable Logging',
       email: 'Email',
       enableHistory: 'Enable History',
+      featureAlert: 'Enable Alert Sensor',
+      featureHealth: 'Enable Element and Compressor Health',
+      featureModes: 'Enable Mode Switcher',
+      featureShutOffValve: 'Enable Shut-Off Valve Sensor',
       ignore: 'Remove from Homebridge / HomeKit',
       password: 'Password',
       serialNumber: 'Serial Number',
@@ -114,13 +125,21 @@ const en = {
   },
 
   waterHeater: {
+    alert: 'Alert',
+    compressorHealth: '%s compressor health is %d%', // device name
     currentConsumption: '%s consumption is %dW', // accessory name, value
     disabled: '%s is disabled', // device name
     disabledSet: 'Setting %s to disabled…', // device name
+    elementHealth: '%s element health is %d%', // device name
     idle: '%s is idle', // device name
     enabled: '%s is enabled', // device name
     enabledSet: 'Setting %s to enabled…', // device name
+    mode: '%s mode is %s', // device name, mode name
+    modeSet: 'Setting %s mode to %s…', // device name, mode name
     running: '%s is heating', // device name
+    shutOffValve: 'Shut-Off Valve',
+    shutOffValveClosed: '%s shut-off valve is closed', // device name
+    shutOffValveOpen: '%s shut-off valve is open', // device name
     totalConsumption: '%s consumption is %dkWh', // accessory name, value
   },
 };

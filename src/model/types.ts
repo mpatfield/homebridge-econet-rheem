@@ -3,7 +3,7 @@ import { PlatformAccessory, PlatformConfig as HBPlatformConfig } from 'homebridg
 export type ServiceType = typeof import('homebridge').Service;
 export type CharacteristicType = typeof import('homebridge').Characteristic;
 
-import { DeviceType, EquipmentType } from './enums.js';
+import { AlertSensorType, DeviceType, EquipmentType } from './enums.js';
 
 import { History } from './history.js';
 import { Log } from '../tools/log.js';
@@ -22,8 +22,13 @@ export type DeviceDetails = {
   type?: DeviceType,
   serialNumber: string,
   ignore?: boolean,
-  deviceName: string,
-  activeKey: string
+  featureModes?: boolean,
+  featureAlert?: boolean,
+  alertSensorType?: AlertSensorType,
+  featureShutOffValve?: boolean,
+  featureHealth?: boolean,
+  deviceName?: string,
+  activeKey?: string
 }
 
 export type AccessoryDependency = {
@@ -84,6 +89,7 @@ export type EquipmentData = {
   device_name: string,
   mac_address: string,
   '@ALERTCOUNT'?: number,
+  '@MODE'?: Mode,
   '@NAME'?: StringValue,
   '@RUNNINGSTATUS'?: StringValue,
   '@SETPOINT'?: Setpoint,
@@ -94,13 +100,12 @@ type ModeConstraints = {
   enumText?: string[];
 }
 
-type Mode = {
+export type Mode = {
   constraints?: ModeConstraints;
   value?: number;
 }
 
 export type ThermostatData = EquipmentData & {
-  '@MODE'?: Mode,
   '@HUMIDITY'?: NumberValue,
   '@COOLSETPOINT'?: Setpoint,
   '@HEATSETPOINT'?: Setpoint,
@@ -110,5 +115,8 @@ export type ThermostatData = EquipmentData & {
 export type WaterHeaterData = EquipmentData & {
   '@RUNNING'?: string,
   '@ENABLED'?: NumberValue,
+  '@TANK'?: NumberValue,
+  '@COMBUSTION'?: NumberValue,
+  '@VALVESTATUS'?: unknown,
   '@HOTWATER'?: string;
 }
