@@ -4,10 +4,13 @@ import { TemperatureControlAccessory, TemperatureDefaults } from './temperatureC
 
 import { OnUpdateHandler } from '../abstract/base.js';
 
+import { ModeSwitcherAccessoryAddon } from '../addon/modes.js';
+
 import { strings } from '../../i18n/i18n.js';
 
 import { AccessoryType, CustomCharacteristicKey, EveCharacteristicKey, HKCharacteristicKey, MQTTKey, MQTTKeys } from '../../model/enums.js';
 import { HistoryType } from '../../model/history.js';
+import { EconetApi } from '../../model/http.js';
 import { AccessoryDependency, WaterHeaterData } from '../../model/types.js';
 
 import { HOUR } from '../../tools/time.js';
@@ -58,6 +61,15 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
     this.setup(EveCharacteristicKey.TotalConsumption, startingTotalConsumption, MQTTKeys(MQTTKey.TOTAL_CONSUMPTION_D, MQTTKey.UNDEFINED),
       this.bindOnUpdateNumeric(EveCharacteristicKey.TotalConsumption, strings.waterHeater.totalConsumption));
 
+    // The device connection reports TotalConsumption over MQTT, the user connection only through the usage report
+    if (!this.isDeviceAuth && dependency.device?.featureEnergy === true) {
+      this.setupCharacteristic(EveCharacteristicKey.TotalConsumption, startingTotalConsumption);
+      EconetApi.watchTotalEnergyUsage(data, (total) => {
+        const rounded = Math.round(total * 100) / 100;
+        this.onUpdate(EveCharacteristicKey.TotalConsumption, rounded, strings.waterHeater.totalConsumption.replace('%d', rounded.toString()));
+      });
+    }
+
     const hotWaterAvailable = this.getHotWaterAvailable(data['@HOTWATER']);
     this.setup(CustomCharacteristicKey.HotWaterAvailable, hotWaterAvailable, MQTTKeys(MQTTKey.HOT_WATER_AVAILABLE_D, MQTTKey.HOT_WATER_AVAILABLE_U),
       async (value) => {
@@ -74,6 +86,21 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
     this.setup(CustomCharacteristicKey.AmbientTemperature, startingAmbientTemperature, MQTTKeys(MQTTKey.AMBIENT_TEMP_D, MQTTKey.UNDEFINED), async (value) => {
       this.onUpdate(CustomCharacteristicKey.AmbientTemperature, value);
     });
+
+    if (dependency?.device?.featureModes === true && data['@MODE'] !== undefined) {
+      const enabled = active === dependency.Characteristic.Active.ACTIVE;
+      const addonDependency = {
+        name: this.name,
+        isDeviceAuth: this.isDeviceAuth,
+        setUpdateHandler: this.setUpdateHandler,
+        onSet: this.onSet,
+        publishPayload: this.publishPayload,
+        ...dependency,
+      };
+      new ModeSwitcherAccessoryAddon(addonDependency, data['@MODE'], enabled);
+    } else {
+      ModeSwitcherAccessoryAddon.cleanupUnused(dependency.platformAccessory);
+    }
   }
 
   private getRecoveryRate(temperature: number): number {

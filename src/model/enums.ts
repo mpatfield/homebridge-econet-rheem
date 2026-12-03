@@ -9,6 +9,7 @@ export enum EquipmentType {
 }
 
 export enum DeviceType {
+  THERMOSTAT = 'HVAC',
   WH_ELECTRIC_TANK = 'WH_ELECTRIC_TANK',
   WH_HEAT_PUMP = 'WH_HEAT_PUMP',
   WH_TANKLESS = 'WH_TANKLESS',
@@ -58,6 +59,7 @@ export enum MQTTKey {
   HUMIDITY_U = '@HUMIDITY',
   HOT_WATER_AVAILABLE_D = 'HOTWATER',
   HOT_WATER_AVAILABLE_U = '@HOTWATER',
+  MODE_D = '', // TODO
   MODE_U = '@MODE',
   RUNNING_D = 'COMP_RLY',
   RUNNING_U = '@RUNNING',
