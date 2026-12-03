@@ -4,7 +4,7 @@ import { setTimeout as setTimeoutAsync } from 'node:timers/promises';
 import { DeviceAuth, UserAuth } from './auth.js';
 
 import { EquipmentType } from './enums.js';
-import { DeviceDetails, DeviceTokenData, EquipmentData, LocationsResponse, UserTokenData } from './types.js';
+import { DeviceDetails, DeviceTokenData, EnergyUsageResponse, EquipmentData, LocationsResponse, UserTokenData } from './types.js';
 
 import { strings } from '../i18n/i18n.js';
 
@@ -24,6 +24,13 @@ const BASE_URL_V2 = `https://${RHEEMCONNECT_HOST}/api/v/2`;
 const AUTH_USER_URL = `${BASE_URL_V1}/user/auth`;
 const AUTH_DEVICE_URL = `${BASE_URL_V2}/devices/${CLEARBLADE_KEY}/auth`;
 const LOCATIONS_URL = `${BASE_URL_V1}/code/${CLEARBLADE_KEY}/getUserDataForApp`;
+const DYNAMIC_ACTION_URL = `${BASE_URL_V1}/code/${CLEARBLADE_KEY}/dynamicAction`;
+
+// Starts before any unit's data, so the usage report covers the unit's whole life
+const ENERGY_USAGE_START = '2000-01-01T00:00:00.000Z';
+
+// The usage report is hourly and lags by up to about an hour
+const ENERGY_USAGE_INTERVAL = 30 * MINUTE;
 
 const HTTP_TIMEOUT = 10 * SECOND;
 
@@ -244,6 +251,65 @@ export class EconetApi {
     }
     
     return DeviceAuth.save(device.serialNumber, tokenData, this.dependency.email);
+  }
+
+  // Polls lifetime energy use until teardown
+  public static watchTotalEnergyUsage(equipmentData: EquipmentData, onUpdate: (total: number) => void) {
+    EconetApi.instance?.watchTotalEnergyUsage(equipmentData, onUpdate);
+  }
+
+  private watchTotalEnergyUsage(equipmentData: EquipmentData, onUpdate: (total: number) => void) {
+
+    let isUpdating = false;
+
+    const update = async () => {
+
+      if (isUpdating) {
+        return;
+      }
+
+      isUpdating = true;
+      try {
+        const total = await this.getTotalEnergyUsage(equipmentData);
+        if (total !== undefined) {
+          onUpdate(total);
+        }
+      } finally {
+        isUpdating = false;
+      }
+    };
+
+    update();
+    const timer = setInterval(update, ENERGY_USAGE_INTERVAL);
+    this.abortController.signal.addEventListener('abort', () => clearInterval(timer), { once: true });
+  }
+
+  // Lifetime kWh. The report's buckets change with the range (hours, days, months, or one total), so they are summed.
+  private async getTotalEnergyUsage(equipmentData: EquipmentData): Promise<number | undefined> {
+
+    if (!this.userAuth || this.userAuth.isExpired) {
+      if (!await this.authenticateUser()) {
+        return;
+      }
+    }
+
+    const data = {
+      ACTION: 'waterheaterUsageReportView',
+      device_name: equipmentData.device_name,
+      serial_number: equipmentData.serial_number,
+      start_date: ENERGY_USAGE_START,
+      end_date: new Date().toISOString(),
+      usage_type: 'energyUsage',
+    };
+
+    const usageData = await this.httpRequest<EnergyUsageResponse>(this.getTotalEnergyUsage.name, data, DYNAMIC_ACTION_URL);
+
+    const usage = usageData?.results?.energy_usage?.data;
+    if (!Array.isArray(usage)) {
+      return;
+    }
+
+    return usage.reduce((total, entry) => total + (typeof entry.value === 'number' ? entry.value : 0), 0);
   }
 
   private async getLocations(): Promise<EquipmentData[] | undefined> {
