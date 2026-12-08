@@ -287,12 +287,6 @@ export class EconetApi {
   // Lifetime kWh. The report's buckets change with the range (hours, days, months, or one total), so they are summed.
   private async getTotalEnergyUsage(equipmentData: EquipmentData): Promise<number | undefined> {
 
-    if (!this.userAuth || this.userAuth.isExpired) {
-      if (!await this.authenticateUser()) {
-        return;
-      }
-    }
-
     const data = {
       ACTION: 'waterheaterUsageReportView',
       device_name: equipmentData.device_name,
