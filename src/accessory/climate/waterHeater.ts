@@ -59,12 +59,10 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
     this.setup(EveCharacteristicKey.TotalConsumption, startingTotalConsumption, MQTTKeys(MQTTKey.TOTAL_CONSUMPTION_D, MQTTKey.UNDEFINED),
       this.bindOnUpdateNumeric(EveCharacteristicKey.TotalConsumption, strings.waterHeater.totalConsumption));
 
-    // The device connection reports TotalConsumption over MQTT, the user connection only through the usage report
     if (!this.isDeviceAuth && dependency.device?.featureEnergy === true) {
       this.setupCharacteristic(EveCharacteristicKey.TotalConsumption, startingTotalConsumption);
       EconetApi.watchTotalEnergyUsage(data, (total) => {
-        const rounded = Math.round(total * 100) / 100;
-        this.onUpdate(EveCharacteristicKey.TotalConsumption, rounded, strings.waterHeater.totalConsumption.replace('%d', rounded.toString()));
+        this.onUpdate(EveCharacteristicKey.TotalConsumption, total, strings.waterHeater.totalConsumption.replace('%d', total.toFixed(2)));
       });
     }
 

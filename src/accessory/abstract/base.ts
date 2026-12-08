@@ -187,24 +187,10 @@ export abstract class BaseAccessory implements MQTTListener {
     return characteristic;
   }
 
-  private setupGet(
+  protected setupCharacteristic(
     characteristicKey: CharacteristicKey,
     startingValue: CharacteristicValue,
-    mqttKey: MQTTKey,
-    onUpdateHandler: OnUpdateHandler,
   ): Characteristic {
-
-    const characteristic = this.setupCharacteristic(characteristicKey, startingValue);
-
-    const handlers = this.updateHandlers.get(mqttKey) ?? [];
-    handlers.push(onUpdateHandler);
-    this.updateHandlers.set(mqttKey, handlers);
-
-    return characteristic;
-  }
-
-  // For characteristics updated by something other than MQTT
-  protected setupCharacteristic(characteristicKey: CharacteristicKey, startingValue: CharacteristicValue): Characteristic {
 
     if (this.isOptionalCharacteristic(characteristicKey) && !this.service.testCharacteristic(this.characteristicFromKey(characteristicKey))) {
       this.service.addOptionalCharacteristic(this.characteristicFromKey(characteristicKey));
@@ -218,6 +204,22 @@ export abstract class BaseAccessory implements MQTTListener {
     characteristic.onGet( async (): Promise<Nullable<CharacteristicValue>> => {
       return this.getProperty(characteristicKey) ?? null;
     });
+
+    return characteristic;
+  }
+
+  private setupGet(
+    characteristicKey: CharacteristicKey,
+    startingValue: CharacteristicValue,
+    mqttKey: MQTTKey,
+    onUpdateHandler: OnUpdateHandler,
+  ): Characteristic {
+
+    const characteristic = this.setupCharacteristic(characteristicKey, startingValue);
+
+    const handlers = this.updateHandlers.get(mqttKey) ?? [];
+    handlers.push(onUpdateHandler);
+    this.updateHandlers.set(mqttKey, handlers);
 
     return characteristic;
   }
