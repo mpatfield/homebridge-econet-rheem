@@ -113,7 +113,6 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
   public mqttMessageReceived(message: Record<string, ValueOrObject<PrimitiveTypes>>): void {
     super.mqttMessageReceived(message);
 
-    // The base handlers only see @VALVESTATUS's value, but the valve state is in its title
     if (this.shutOffValve === undefined || message.serial_number !== this.identifier || !(MQTTKey.VALVE_STATUS_U in message)) {
       return;
     }

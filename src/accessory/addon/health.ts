@@ -13,7 +13,6 @@ export type HealthDependency = {
   bindOnUpdateNumeric: (charKey: CharacteristicKey, logTemplate: string) => OnUpdateHandler,
 }
 
-// Element and compressor health, as percentages on the water heater service. Only the user connection reports them.
 export class HealthAccessoryAddon {
 
   constructor(dependency: HealthDependency, data: WaterHeaterData, enabled: boolean) {
@@ -27,7 +26,6 @@ export class HealthAccessoryAddon {
 
     for (const { key, value, mqttKey, logTemplate } of healths) {
 
-      // Setting up with unknown keys removes the characteristic
       const available = enabled && typeof value === 'number';
       const mqttKeys = MQTTKeys(MQTTKey.UNKNOWN, available ? mqttKey : MQTTKey.UNKNOWN);
 

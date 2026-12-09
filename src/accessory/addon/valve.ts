@@ -23,7 +23,6 @@ export class ShutOffValveAccessoryAddon {
     }
   }
 
-  // The valve state is only in @VALVESTATUS's title, e.g. "Shut-OFF Valve - Open"
   public static isOpen(valveStatus: unknown): boolean | undefined {
 
     if (typeof valveStatus !== 'object' || valveStatus === null || !('title' in valveStatus)) {
@@ -61,7 +60,6 @@ export class ShutOffValveAccessoryAddon {
 
   public update(isOpen: boolean, log: boolean = true) {
 
-    // The contact sensor reads "Open" or "Closed" the same as the valve
     const { ContactSensorState } = this.dependency.Characteristic;
     const state = isOpen ? ContactSensorState.CONTACT_NOT_DETECTED : ContactSensorState.CONTACT_DETECTED;
     if (this.service.getCharacteristic(ContactSensorState).value === state) {

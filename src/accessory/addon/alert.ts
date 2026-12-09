@@ -77,7 +77,6 @@ export class AlertSensorAccessoryAddon {
         alert: Characteristic.OccupancyDetected.OCCUPANCY_DETECTED, clear: Characteristic.OccupancyDetected.OCCUPANCY_NOT_DETECTED };
     case AlertSensorType.CONTACT:
     default:
-      // Open while the water heater has alerts
       return { service: Service.ContactSensor, characteristic: Characteristic.ContactSensorState,
         alert: Characteristic.ContactSensorState.CONTACT_NOT_DETECTED, clear: Characteristic.ContactSensorState.CONTACT_DETECTED };
     }
