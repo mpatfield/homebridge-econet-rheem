@@ -8,6 +8,7 @@ import { strings } from '../../i18n/i18n.js';
 
 import { AccessoryType, CustomCharacteristicKey, EveCharacteristicKey, HKCharacteristicKey, MQTTKey, MQTTKeys } from '../../model/enums.js';
 import { HistoryType } from '../../model/history.js';
+import { EconetApi } from '../../model/http.js';
 import { AccessoryDependency, WaterHeaterData } from '../../model/types.js';
 
 import { HOUR } from '../../tools/time.js';
@@ -57,6 +58,13 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
     const startingTotalConsumption = this.getProperty(EveCharacteristicKey.TotalConsumption) ?? 0;
     this.setup(EveCharacteristicKey.TotalConsumption, startingTotalConsumption, MQTTKeys(MQTTKey.TOTAL_CONSUMPTION_D, MQTTKey.UNDEFINED),
       this.bindOnUpdateNumeric(EveCharacteristicKey.TotalConsumption, strings.waterHeater.totalConsumption));
+
+    if (!this.isDeviceAuth && dependency.device?.featureEnergy === true) {
+      this.setupCharacteristic(EveCharacteristicKey.TotalConsumption, startingTotalConsumption);
+      EconetApi.watchTotalEnergyUsage(data, (total) => {
+        this.onUpdate(EveCharacteristicKey.TotalConsumption, total, strings.waterHeater.totalConsumption.replace('%d', total.toFixed(2)));
+      });
+    }
 
     const hotWaterAvailable = this.getHotWaterAvailable(data['@HOTWATER']);
     this.setup(CustomCharacteristicKey.HotWaterAvailable, hotWaterAvailable, MQTTKeys(MQTTKey.HOT_WATER_AVAILABLE_D, MQTTKey.HOT_WATER_AVAILABLE_U),

@@ -41,6 +41,7 @@ const en = {
       disableLogging: 'Disable Logging',
       email: 'Email',
       enableHistory: 'Enable History',
+      featureEnergy: 'Enable Total Energy Use',
       ignore: 'Remove from Homebridge / HomeKit',
       password: 'Password',
       serialNumber: 'Serial Number',
