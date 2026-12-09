@@ -16,10 +16,10 @@ export enum DeviceType {
 }
 
 export enum AlertSensorType {
-  Contact = 'contact',
-  Leak = 'leak',
-  Motion = 'motion',
-  Occupancy = 'occupancy',
+  CONTACT = 'CONTACT',
+  LEAK = 'LEAK',
+  MOTION = 'MOTION',
+  OCCUPANCY = 'OCCUPANCY',
 }
 
 export type CharacteristicKey = CustomCharacteristicKey | HKCharacteristicKey | EveCharacteristicKey;

@@ -34,7 +34,7 @@ export class AlertSensorAccessoryAddon {
     }
   }
 
-  constructor(private readonly dependency: AlertSensorDependency, alertCount: number | undefined, type: AlertSensorType = AlertSensorType.Contact) {
+  constructor(private readonly dependency: AlertSensorDependency, alertCount: number | undefined, type: AlertSensorType = AlertSensorType.CONTACT) {
 
     this.sensor = this.getSensorDefinition(type);
 
@@ -67,15 +67,15 @@ export class AlertSensorAccessoryAddon {
     const { Service, Characteristic } = this.dependency;
 
     switch (type) {
-    case AlertSensorType.Motion:
+    case AlertSensorType.MOTION:
       return { service: Service.MotionSensor, characteristic: Characteristic.MotionDetected, alert: true, clear: false };
-    case AlertSensorType.Leak:
+    case AlertSensorType.LEAK:
       return { service: Service.LeakSensor, characteristic: Characteristic.LeakDetected,
         alert: Characteristic.LeakDetected.LEAK_DETECTED, clear: Characteristic.LeakDetected.LEAK_NOT_DETECTED };
-    case AlertSensorType.Occupancy:
+    case AlertSensorType.OCCUPANCY:
       return { service: Service.OccupancySensor, characteristic: Characteristic.OccupancyDetected,
         alert: Characteristic.OccupancyDetected.OCCUPANCY_DETECTED, clear: Characteristic.OccupancyDetected.OCCUPANCY_NOT_DETECTED };
-    case AlertSensorType.Contact:
+    case AlertSensorType.CONTACT:
     default:
       // Open while the water heater has alerts
       return { service: Service.ContactSensor, characteristic: Characteristic.ContactSensorState,

@@ -43,7 +43,7 @@
             "featureAlert": {
               "title": "${config.title.featureAlert}",
               "type": "string",
-              "enum": [ "contact", "leak", "motion", "occupancy" ],
+              "enum": [ "CONTACT", "LEAK", "MOTION", "OCCUPANCY" ],
               "enumNames": [ "${config.enumNames.sensorContact}", "${config.enumNames.sensorLeak}", "${config.enumNames.sensorMotion}", "${config.enumNames.sensorOccupancy}" ]
             },
             "featureEnergy": {
