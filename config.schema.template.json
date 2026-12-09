@@ -40,8 +40,22 @@
               "title": "${config.title.ignore}",
               "type": "boolean"
             },
+            "featureAlert": {
+              "title": "${config.title.featureAlert}",
+              "type": "string",
+              "enum": [ "CONTACT", "LEAK", "MOTION", "OCCUPANCY" ],
+              "enumNames": [ "${config.enumNames.sensorContact}", "${config.enumNames.sensorLeak}", "${config.enumNames.sensorMotion}", "${config.enumNames.sensorOccupancy}" ]
+            },
             "featureEnergy": {
               "title": "${config.title.featureEnergy}",
+              "type": "boolean"
+            },
+            "featureHealth": {
+              "title": "${config.title.featureHealth}",
+              "type": "boolean"
+            },
+            "featureValve": {
+              "title": "${config.title.featureValve}",
               "type": "boolean"
             },
             "deviceName": {
@@ -149,11 +163,21 @@
                   "items": [
                     {
                       "key": "devices[].type",
-                      "flex": "0 0 40%"
+                      "flex": "0 0 38%"
                     },
                     {
                       "key": "devices[].serialNumber",
-                      "flex": "0 0 60%"
+                      "flex": "0 0 40%",
+                      "condition": {
+                        "functionBody": "return model.devices?.[arguments[1]]?.type !== undefined;"
+                      }                      
+                    },
+                    {
+                      "key": "devices[].featureAlert",
+                      "flex": "0 0 22%",
+                      "condition": {
+                        "functionBody": "const device = model.devices?.[arguments[1]]; return device?.ignore !== true && device?.type?.startsWith('WH_');"
+                      }                      
                     }
                   ]
                 },
@@ -162,22 +186,43 @@
                   "displayFlex": true,
                   "flex-direction": "row",
                   "condition": {
-                    "functionBody": "const device = model.devices?.[arguments[1]]; return (device?.type ?? device?.serialNumber) !== undefined;"
+                    "functionBody": "return model.devices?.[arguments[1]]?.type !== undefined;"
                   },
                   "items": [
                     {
                       "key": "devices[].ignore",
-                      "flex": "1 1 auto"
+                      "flex": "0 0 33%"
                     },
                     {
-                      "key": "devices[].featureEnergy",
-                      "flex": "1 1 auto",
+                      "key": "devices[].featureValve",
+                      "flex": "0 0 33%",
                       "condition": {
-                        "functionBody": "const device = model.devices?.[arguments[1]]; return device?.ignore !== true && device?.type?.startsWith('WH_') && device?.deviceName === undefined && device?.activeKey === undefined"
-                      }
+                        "functionBody": "const device = model.devices?.[arguments[1]]; return device?.ignore !== true && device?.type?.startsWith('WH_');"
+                      }                      
                     }
                   ]
                 },
+                {
+                  "type": "div",
+                  "displayFlex": true,
+                  "flex-direction": "row",
+                  "condition": {
+                    "functionBody": "const device = model.devices?.[arguments[1]]; return device?.ignore !== true && device?.type?.startsWith('WH_');"
+                  },
+                  "items": [
+                    {
+                      "key": "devices[].featureHealth",
+                      "flex": "0 0 33%"
+                    },
+                    {
+                      "key": "devices[].featureEnergy",
+                      "flex": "0 0 33%",
+                      "condition": {
+                        "functionBody": "const device = model.devices?.[arguments[1]]; return device?.deviceName === undefined && device?.activeKey === undefined"
+                      }
+                    }
+                  ]
+                },                
                 {
                   "type": "div",
                   "displayFlex": true,

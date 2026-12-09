@@ -2,7 +2,11 @@ import { PrimitiveTypes } from 'homebridge';
 
 import { TemperatureControlAccessory, TemperatureDefaults } from './temperatureControl.js';
 
-import { OnUpdateHandler } from '../abstract/base.js';
+import { OnUpdateHandler, ValueOrObject } from '../abstract/base.js';
+
+import { AlertSensorAccessoryAddon } from '../addon/alert.js';
+import { HealthAccessoryAddon } from '../addon/health.js';
+import { ShutOffValveAccessoryAddon } from '../addon/valve.js';
 
 import { strings } from '../../i18n/i18n.js';
 
@@ -26,6 +30,8 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
   }
 
   private lastTemperatureEntry?: TemperatureEntry;
+
+  private shutOffValve?: ShutOffValveAccessoryAddon;
 
   constructor(dependency: AccessoryDependency, data: WaterHeaterData) {
     super(dependency, data, TemperatureDefaults(DEFAULT_SETPOINT, DEFAULT_LOWER_LIMIT, DEFAULT_UPPER_LIMIT));
@@ -82,6 +88,39 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
     this.setup(CustomCharacteristicKey.AmbientTemperature, startingAmbientTemperature, MQTTKeys(MQTTKey.AMBIENT_TEMP_D, MQTTKey.UNDEFINED), async (value) => {
       this.onUpdate(CustomCharacteristicKey.AmbientTemperature, value);
     });
+
+    const device = dependency.device;
+
+    if (device?.featureAlert !== undefined) {
+      const alertDependency = { name: this.name, setUpdateHandler: this.setUpdateHandler.bind(this), ...dependency };
+      new AlertSensorAccessoryAddon(alertDependency, data['@ALERTCOUNT'], device.featureAlert);
+    } else {
+      AlertSensorAccessoryAddon.cleanupUnused(dependency.platformAccessory);
+    }
+
+    // Only the user connection reports the valve state
+    const isValveOpen = this.isDeviceAuth ? undefined : ShutOffValveAccessoryAddon.isOpen(data['@VALVESTATUS']);
+    if (device?.featureValve === true && isValveOpen !== undefined) {
+      this.shutOffValve = new ShutOffValveAccessoryAddon({ name: this.name, ...dependency }, isValveOpen);
+    } else {
+      ShutOffValveAccessoryAddon.cleanupUnused(dependency.platformAccessory);
+    }
+
+    const healthDependency = { setup: this.setup.bind(this), bindOnUpdateNumeric: this.bindOnUpdateNumeric.bind(this) };
+    new HealthAccessoryAddon(healthDependency, data, device?.featureHealth === true);
+  }
+
+  public mqttMessageReceived(message: Record<string, ValueOrObject<PrimitiveTypes>>): void {
+    super.mqttMessageReceived(message);
+
+    if (this.shutOffValve === undefined || message.serial_number !== this.identifier || !(MQTTKey.VALVE_STATUS_U in message)) {
+      return;
+    }
+
+    const isOpen = ShutOffValveAccessoryAddon.isOpen(message[MQTTKey.VALVE_STATUS_U]);
+    if (isOpen !== undefined) {
+      this.shutOffValve.update(isOpen);
+    }
   }
 
   private getRecoveryRate(temperature: number): number {
