@@ -21,14 +21,14 @@ const en = {
 
     description: {
       account: 'Dedicated account recommended. See documentation.',
-      deviceFeatures: 'Providing additional details gives a better experience. See wiki for more info.',
+      deviceFeatures: 'Enable or disable features for a specific device',
     },
 
     enumNames: {
-      alertContact: 'Contact Sensor',
-      alertLeak: 'Leak Sensor',
-      alertMotion: 'Motion Sensor',
-      alertOccupancy: 'Occupancy Sensor',
+      sensorContact: 'Contact',
+      sensorLeak: 'Leak',
+      sensorMotion: 'Motion',
+      sensorOccupancy: 'Occupancy',
       thermostat: 'Thermostat',
       waterHeaterElectricTank: 'Electric Tank Water Heater',
       waterHeaterHeatPump: 'Heat Pump Water Heater',
@@ -41,18 +41,17 @@ const en = {
 
     title: {
       activeKey: 'Active Key',
-      alertSensorType: 'Alert Sensor Type',
       device: 'Device',
       deviceFeatures: 'Device Features',
       deviceName: 'Device Name',
       disableLogging: 'Disable Logging',
       email: 'Email',
-      enableHistory: 'Enable History',
-      featureEnergy: 'Enable Total Energy Use',
-      featureAlert: 'Enable Alert Sensor',
-      featureHealth: 'Enable Element and Compressor Health',
-      featureShutOffValve: 'Enable Shut-Off Valve Sensor',
-      ignore: 'Remove from Homebridge / HomeKit',
+      enableHistory: 'History (Eve)',
+      featureAlert: 'Alert Sensor',
+      featureValve: 'Valve Sensor',
+      featureEnergy: 'Total Consumption (Eve)',
+      featureHealth: 'Health Characteristics (Eve)',
+      ignore: 'Remove from HomeKit',
       password: 'Password',
       serialNumber: 'Serial Number',
       type: 'Type',
@@ -135,9 +134,9 @@ const en = {
     enabled: '%s is enabled', // device name
     enabledSet: 'Setting %s to enabled…', // device name
     running: '%s is heating', // device name
-    shutOffValve: 'Shut-Off Valve',
-    shutOffValveClosed: '%s shut-off valve is closed', // device name
-    shutOffValveOpen: '%s shut-off valve is open', // device name
+    valve: 'Shut-Off Valve',
+    valveClosed: '%s shut-off valve is closed', // device name
+    valveOpen: '%s shut-off valve is open', // device name
     totalConsumption: '%s consumption is %dkWh', // accessory name, value
   },
 };

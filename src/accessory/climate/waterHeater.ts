@@ -91,16 +91,16 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
 
     const device = dependency.device;
 
-    if (device?.featureAlert === true) {
+    if (device?.featureAlert !== undefined) {
       const alertDependency = { name: this.name, setUpdateHandler: this.setUpdateHandler.bind(this), ...dependency };
-      new AlertSensorAccessoryAddon(alertDependency, data['@ALERTCOUNT'], device.alertSensorType);
+      new AlertSensorAccessoryAddon(alertDependency, data['@ALERTCOUNT'], device.featureAlert);
     } else {
       AlertSensorAccessoryAddon.cleanupUnused(dependency.platformAccessory);
     }
 
     // Only the user connection reports the valve state
     const isValveOpen = this.isDeviceAuth ? undefined : ShutOffValveAccessoryAddon.isOpen(data['@VALVESTATUS']);
-    if (device?.featureShutOffValve === true && isValveOpen !== undefined) {
+    if (device?.featureValve === true && isValveOpen !== undefined) {
       this.shutOffValve = new ShutOffValveAccessoryAddon({ name: this.name, ...dependency }, isValveOpen);
     } else {
       ShutOffValveAccessoryAddon.cleanupUnused(dependency.platformAccessory);

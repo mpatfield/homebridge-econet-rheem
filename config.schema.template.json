@@ -40,27 +40,22 @@
               "title": "${config.title.ignore}",
               "type": "boolean"
             },
+            "featureAlert": {
+              "title": "${config.title.featureAlert}",
+              "type": "string",
+              "enum": [ "contact", "leak", "motion", "occupancy" ],
+              "enumNames": [ "${config.enumNames.sensorContact}", "${config.enumNames.sensorLeak}", "${config.enumNames.sensorMotion}", "${config.enumNames.sensorOccupancy}" ]
+            },
             "featureEnergy": {
               "title": "${config.title.featureEnergy}",
               "type": "boolean"
             },
-            "featureAlert": {
-              "title": "${config.title.featureAlert}",
-              "type": "boolean"
-            },
-            "alertSensorType": {
-              "title": "${config.title.alertSensorType}",
-              "type": "string",
-              "default": "contact",
-              "enum": [ "contact", "leak", "motion", "occupancy" ],
-              "enumNames": [ "${config.enumNames.alertContact}", "${config.enumNames.alertLeak}", "${config.enumNames.alertMotion}", "${config.enumNames.alertOccupancy}" ]
-            },
-            "featureShutOffValve": {
-              "title": "${config.title.featureShutOffValve}",
-              "type": "boolean"
-            },
             "featureHealth": {
               "title": "${config.title.featureHealth}",
+              "type": "boolean"
+            },
+            "featureValve": {
+              "title": "${config.title.featureValve}",
               "type": "boolean"
             },
             "deviceName": {
@@ -168,11 +163,21 @@
                   "items": [
                     {
                       "key": "devices[].type",
-                      "flex": "0 0 40%"
+                      "flex": "0 0 38%"
                     },
                     {
                       "key": "devices[].serialNumber",
-                      "flex": "0 0 60%"
+                      "flex": "0 0 40%",
+                      "condition": {
+                        "functionBody": "return model.devices?.[arguments[1]]?.type !== undefined;"
+                      }                      
+                    },
+                    {
+                      "key": "devices[].featureAlert",
+                      "flex": "0 0 22%",
+                      "condition": {
+                        "functionBody": "const device = model.devices?.[arguments[1]]; return device?.ignore !== true && device?.type?.startsWith('WH_');"
+                      }                      
                     }
                   ]
                 },
@@ -181,19 +186,19 @@
                   "displayFlex": true,
                   "flex-direction": "row",
                   "condition": {
-                    "functionBody": "const device = model.devices?.[arguments[1]]; return (device?.type ?? device?.serialNumber) !== undefined;"
+                    "functionBody": "return model.devices?.[arguments[1]]?.type !== undefined;"
                   },
                   "items": [
                     {
                       "key": "devices[].ignore",
-                      "flex": "1 1 auto"
+                      "flex": "0 0 33%"
                     },
                     {
-                      "key": "devices[].featureEnergy",
-                      "flex": "1 1 auto",
+                      "key": "devices[].featureValve",
+                      "flex": "0 0 33%",
                       "condition": {
-                        "functionBody": "const device = model.devices?.[arguments[1]]; return device?.ignore !== true && device?.type?.startsWith('WH_') && device?.deviceName === undefined && device?.activeKey === undefined"
-                      }
+                        "functionBody": "const device = model.devices?.[arguments[1]]; return device?.ignore !== true && device?.type?.startsWith('WH_');"
+                      }                      
                     }
                   ]
                 },
@@ -206,26 +211,18 @@
                   },
                   "items": [
                     {
-                      "key": "devices[].featureAlert",
-                      "flex": "1 1 auto"
-                    },
-                    {
-                      "key": "devices[].alertSensorType",
-                      "flex": "1 1 auto",
-                      "condition": {
-                        "functionBody": "return model.devices?.[arguments[1]]?.featureAlert === true;"
-                      }
-                    },
-                    {
-                      "key": "devices[].featureShutOffValve",
-                      "flex": "1 1 auto"
-                    },
-                    {
                       "key": "devices[].featureHealth",
-                      "flex": "1 1 auto"
+                      "flex": "0 0 33%"
+                    },
+                    {
+                      "key": "devices[].featureEnergy",
+                      "flex": "0 0 33%",
+                      "condition": {
+                        "functionBody": "const device = model.devices?.[arguments[1]]; return device?.deviceName === undefined && device?.activeKey === undefined"
+                      }
                     }
                   ]
-                },
+                },                
                 {
                   "type": "div",
                   "displayFlex": true,

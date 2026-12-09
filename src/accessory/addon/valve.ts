@@ -46,7 +46,7 @@ export class ShutOffValveAccessoryAddon {
   constructor(private readonly dependency: ShutOffValveDependency, isOpen: boolean) {
 
     const subtype = ShutOffValveAccessoryAddon.name;
-    const name = strings.waterHeater.shutOffValve;
+    const name = strings.waterHeater.valve;
 
     let service = dependency.platformAccessory.getServiceById(dependency.Service.ContactSensor, subtype);
     if (!service) {
@@ -71,7 +71,7 @@ export class ShutOffValveAccessoryAddon {
     this.service.updateCharacteristic(ContactSensorState, state);
 
     if (log) {
-      this.logIfDesired(isOpen ? strings.waterHeater.shutOffValveOpen : strings.waterHeater.shutOffValveClosed);
+      this.logIfDesired(isOpen ? strings.waterHeater.valveOpen : strings.waterHeater.valveClosed);
     }
   }
 

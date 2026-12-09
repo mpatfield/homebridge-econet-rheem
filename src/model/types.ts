@@ -22,11 +22,10 @@ export type DeviceDetails = {
   type?: DeviceType,
   serialNumber: string,
   ignore?: boolean,
+  featureAlert?: AlertSensorType,
   featureEnergy?: boolean,
-  featureAlert?: boolean,
-  alertSensorType?: AlertSensorType,
-  featureShutOffValve?: boolean,
   featureHealth?: boolean,
+  featureValve?: boolean,
   deviceName?: string,
   activeKey?: string
 }
