@@ -4,7 +4,7 @@
   "displayName": "Econet Rheem",
   "description": "Homebridge plugin for control of Rheem and Ruud thermostats and water heaters",
   "type": "module",
-  "version": "1.8.3-beta.0",
+  "version": "1.8.3",
   "homepage": "https://github.com/mpatfield/homebridge-econet-rheem#readme",
   "repository": {
     "type": "git",
@@ -64,7 +64,7 @@
   "dependencies": {
     "axios": "^1.7.2",
     "fakegato-history": "file:./lib/fakegato-history",
-    "homebridge-lib": "^8.0.0",
+    "homebridge-lib": "^9.0.0",
     "lodash.merge": "^4.6.2",
     "mqtt": "^5.7.0",
     "node-persist": "^4.0.4"

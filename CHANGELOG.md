@@ -2,10 +2,11 @@
 
 All notable changes to homebridge-econet-rheem will be documented in this file.
 
-## 1.8.3-beta.0 ()
+## 1.8.3 (2026-12-08)
 
 ### Changed
 - Improved recovery from 400 errors and MQTT disconnects (Thanks, [@rjcady](https://github.com/sponsors/rjcady)!)
+- Updated dependencies
 
 ### Notes
 Please consider giving this plugin a ⭐️ on [GitHub](https://github.com/mpatfield/homebridge-econet-rheem) if you're finding it useful!
