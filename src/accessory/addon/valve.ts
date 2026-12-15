@@ -1,13 +1,17 @@
-import { PlatformAccessory, Service } from 'homebridge';
+import { PlatformAccessory, PrimitiveTypes, Service } from 'homebridge';
+
+import { OnUpdateHandler } from '../abstract/base.js';
 
 import { strings } from '../../i18n/i18n.js';
 
+import { MQTTKey, MQTTKeys } from '../../model/enums.js';
 import { AccessoryDependency } from '../../model/types.js';
 
 const VALVE_TITLE_PREFIX = 'Shut-OFF Valve - ';
 
 export type ShutOffValveDependency = AccessoryDependency & {
   name: string,
+  setUpdateHandler: (mqttKeys: MQTTKeys, onUpdateHandler: OnUpdateHandler) => (void),
 }
 
 export class ShutOffValveAccessoryAddon {
@@ -56,9 +60,16 @@ export class ShutOffValveAccessoryAddon {
 
     this.service = service;
     this.update(isOpen, false);
+
+    dependency.setUpdateHandler(MQTTKeys(MQTTKey.UNKNOWN, MQTTKey.VALVE_STATUS_U), async (_value: PrimitiveTypes, rawValue: unknown) => {
+      const isOpen = ShutOffValveAccessoryAddon.isOpen(rawValue);
+      if (isOpen !== undefined) {
+        this.update(isOpen);
+      }
+    });
   }
 
-  public update(isOpen: boolean, log: boolean = true) {
+  private update(isOpen: boolean, log: boolean = true) {
 
     const { ContactSensorState } = this.dependency.Characteristic;
     const state = isOpen ? ContactSensorState.CONTACT_NOT_DETECTED : ContactSensorState.CONTACT_DETECTED;

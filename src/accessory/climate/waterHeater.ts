@@ -2,7 +2,7 @@ import { PrimitiveTypes } from 'homebridge';
 
 import { TemperatureControlAccessory, TemperatureDefaults } from './temperatureControl.js';
 
-import { OnUpdateHandler, ValueOrObject } from '../abstract/base.js';
+import { OnUpdateHandler } from '../abstract/base.js';
 
 import { AlertSensorAccessoryAddon } from '../addon/alert.js';
 import { HealthAccessoryAddon } from '../addon/health.js';
@@ -30,8 +30,6 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
   }
 
   private lastTemperatureEntry?: TemperatureEntry;
-
-  private shutOffValve?: ShutOffValveAccessoryAddon;
 
   constructor(dependency: AccessoryDependency, data: WaterHeaterData) {
     super(dependency, data, TemperatureDefaults(DEFAULT_SETPOINT, DEFAULT_LOWER_LIMIT, DEFAULT_UPPER_LIMIT));
@@ -98,29 +96,17 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
       AlertSensorAccessoryAddon.cleanupUnused(dependency.platformAccessory);
     }
 
-    // Only the user connection reports the valve state
+    // The device connection's keys for the valve state are not confirmed
     const isValveOpen = this.isDeviceAuth ? undefined : ShutOffValveAccessoryAddon.isOpen(data['@VALVESTATUS']);
     if (device?.featureValve === true && isValveOpen !== undefined) {
-      this.shutOffValve = new ShutOffValveAccessoryAddon({ name: this.name, ...dependency }, isValveOpen);
+      const valveDependency = { name: this.name, setUpdateHandler: this.setUpdateHandler.bind(this), ...dependency };
+      new ShutOffValveAccessoryAddon(valveDependency, isValveOpen);
     } else {
       ShutOffValveAccessoryAddon.cleanupUnused(dependency.platformAccessory);
     }
 
     const healthDependency = { setup: this.setup.bind(this), bindOnUpdateNumeric: this.bindOnUpdateNumeric.bind(this) };
     new HealthAccessoryAddon(healthDependency, data, device?.featureHealth === true);
-  }
-
-  public mqttMessageReceived(message: Record<string, ValueOrObject<PrimitiveTypes>>): void {
-    super.mqttMessageReceived(message);
-
-    if (this.shutOffValve === undefined || message.serial_number !== this.identifier || !(MQTTKey.VALVE_STATUS_U in message)) {
-      return;
-    }
-
-    const isOpen = ShutOffValveAccessoryAddon.isOpen(message[MQTTKey.VALVE_STATUS_U]);
-    if (isOpen !== undefined) {
-      this.shutOffValve.update(isOpen);
-    }
   }
 
   private getRecoveryRate(temperature: number): number {

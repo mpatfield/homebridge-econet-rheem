@@ -16,9 +16,9 @@ import { Log, LogType } from '../../tools/log.js';
 import { Properties } from '../../tools/properties.js';
 import getVersion from '../../tools/version.js';
 
-export type OnUpdateHandler = (value: PrimitiveTypes) => (Promise<void>);
+export type OnUpdateHandler = (value: PrimitiveTypes, rawValue?: unknown) => (Promise<void>);
 
-export type ValueOrObject<T> = T | { value: T };
+type ValueOrObject<T> = T | { value: T };
 
 export type NumberCallback = (value: number) => void;
 
@@ -107,7 +107,7 @@ export abstract class BaseAccessory implements MQTTListener {
     for (const key of Object.keys(message)) {
       const value = this.getValue(message[key]);
       this.updateHandlers.get(key)?.forEach(handler => {
-        handler(value);
+        handler(value, message[key]);
       });
     }
   }
