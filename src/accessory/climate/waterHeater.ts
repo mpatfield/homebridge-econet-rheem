@@ -96,7 +96,11 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
       AlertSensorAccessoryAddon.cleanupUnused(dependency.platformAccessory);
     }
 
-    // The device connection's keys for the valve state are not confirmed
+    if (device?.featureHealth === true) {
+      const healthDependency = { setup: this.setup.bind(this), bindOnUpdateNumeric: this.bindOnUpdateNumeric.bind(this) };
+      new HealthAccessoryAddon(healthDependency, data);
+    }
+
     const isValveOpen = this.isDeviceAuth ? undefined : ShutOffValveAccessoryAddon.isOpen(data['@VALVESTATUS']);
     if (device?.featureValve === true && isValveOpen !== undefined) {
       const valveDependency = { name: this.name, setUpdateHandler: this.setUpdateHandler.bind(this), ...dependency };
@@ -104,9 +108,6 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
     } else {
       ShutOffValveAccessoryAddon.cleanupUnused(dependency.platformAccessory);
     }
-
-    const healthDependency = { setup: this.setup.bind(this), bindOnUpdateNumeric: this.bindOnUpdateNumeric.bind(this) };
-    new HealthAccessoryAddon(healthDependency, data, device?.featureHealth === true);
   }
 
   private getRecoveryRate(temperature: number): number {

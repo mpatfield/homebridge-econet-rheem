@@ -15,21 +15,25 @@ export type HealthDependency = {
 
 export class HealthAccessoryAddon {
 
-  constructor(dependency: HealthDependency, data: WaterHeaterData, enabled: boolean) {
+  constructor(dependency: HealthDependency, data: WaterHeaterData) {
 
-    const healths = [
-      { key: CustomCharacteristicKey.ElementHealth, value: data['@TANK']?.value, mqttKey: MQTTKey.ELEMENT_HEALTH_U,
-        logTemplate: strings.waterHeater.elementHealth },
-      { key: CustomCharacteristicKey.CompressorHealth, value: data['@COMBUSTION']?.value, mqttKey: MQTTKey.COMPRESSOR_HEALTH_U,
-        logTemplate: strings.waterHeater.compressorHealth },
-    ];
+    const elementHealth = data['@TANK']?.value;
+    if (elementHealth !== undefined) {
+      dependency.setup(
+        CustomCharacteristicKey.ElementHealth,
+        elementHealth,
+        MQTTKeys(MQTTKey.UNKNOWN, MQTTKey.ELEMENT_HEALTH_U),
+        dependency.bindOnUpdateNumeric(CustomCharacteristicKey.ElementHealth, strings.waterHeater.elementHealth));
+    }
 
-    for (const { key, value, mqttKey, logTemplate } of healths) {
-
-      const available = enabled && typeof value === 'number';
-      const mqttKeys = MQTTKeys(MQTTKey.UNKNOWN, available ? mqttKey : MQTTKey.UNKNOWN);
-
-      dependency.setup(key, available ? value : 0, mqttKeys, dependency.bindOnUpdateNumeric(key, logTemplate));
+    const compressorHealth = data['@COMBUSTION']?.value;
+    if (compressorHealth !== undefined) {
+      dependency.setup(
+        CustomCharacteristicKey.CompressorHealth,
+        compressorHealth,
+        MQTTKeys(MQTTKey.UNKNOWN, MQTTKey.COMPRESSOR_HEALTH_U),
+        dependency.bindOnUpdateNumeric(CustomCharacteristicKey.CompressorHealth, strings.waterHeater.compressorHealth),
+      );
     }
   }
 }

@@ -50,7 +50,7 @@ const en = {
       featureAlert: 'Alert Sensor',
       featureValve: 'Valve Sensor',
       featureEnergy: 'Total Consumption (Eve)',
-      featureHealth: 'Health Characteristics (Eve)',
+      featureHealth: 'Health (Eve)',
       ignore: 'Remove from HomeKit',
       password: 'Password',
       serialNumber: 'Serial Number',
