@@ -197,8 +197,8 @@
                       "key": "devices[].featureValve",
                       "flex": "0 0 33%",
                       "condition": {
-                        "functionBody": "const device = model.devices?.[arguments[1]]; return device?.ignore !== true && device?.type?.startsWith('WH_');"
-                      }                      
+                        "functionBody": "const device = model.devices?.[arguments[1]]; return device?.ignore !== true && device?.type?.startsWith('WH_') && device?.deviceName === undefined && device?.activeKey === undefined;"
+                      }
                     }
                   ]
                 },

@@ -101,10 +101,9 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
       new HealthAccessoryAddon(healthDependency, data);
     }
 
-    const isValveOpen = this.isDeviceAuth ? undefined : ShutOffValveAccessoryAddon.isOpen(data['@VALVESTATUS']);
-    if (device?.featureValve === true && isValveOpen !== undefined) {
+    if (device?.featureValve === true) {
       const valveDependency = { name: this.name, setUpdateHandler: this.setUpdateHandler.bind(this), ...dependency };
-      new ShutOffValveAccessoryAddon(valveDependency, isValveOpen);
+      new ShutOffValveAccessoryAddon(valveDependency, data['@VALVESTATUS']?.value === 1);
     } else {
       ShutOffValveAccessoryAddon.cleanupUnused(dependency.platformAccessory);
     }

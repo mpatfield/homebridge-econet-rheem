@@ -7,8 +7,6 @@ import { strings } from '../../i18n/i18n.js';
 import { MQTTKey, MQTTKeys } from '../../model/enums.js';
 import { AccessoryDependency } from '../../model/types.js';
 
-const VALVE_TITLE_PREFIX = 'Shut-OFF Valve - ';
-
 export type ShutOffValveDependency = AccessoryDependency & {
   name: string,
   setUpdateHandler: (mqttKeys: MQTTKeys, onUpdateHandler: OnUpdateHandler) => (void),
@@ -16,7 +14,7 @@ export type ShutOffValveDependency = AccessoryDependency & {
 
 export class ShutOffValveAccessoryAddon {
 
-  private readonly service: Service;
+  private readonly service?: Service;
 
   public static cleanupUnused(platformAccessory: PlatformAccessory) {
 
@@ -27,69 +25,39 @@ export class ShutOffValveAccessoryAddon {
     }
   }
 
-  public static isOpen(valveStatus: unknown): boolean | undefined {
-
-    if (typeof valveStatus !== 'object' || valveStatus === null || !('title' in valveStatus)) {
-      return;
-    }
-
-    const title = valveStatus.title;
-    if (typeof title !== 'string' || !title.startsWith(VALVE_TITLE_PREFIX)) {
-      return;
-    }
-
-    switch (title.substring(VALVE_TITLE_PREFIX.length).trim().toLowerCase()) {
-    case 'open':
-      return true;
-    case 'closed':
-      return false;
-    }
-  }
-
-  constructor(private readonly dependency: ShutOffValveDependency, isOpen: boolean) {
+  constructor(private readonly dependency: ShutOffValveDependency, valveStatus: boolean) {
 
     const subtype = ShutOffValveAccessoryAddon.name;
     const name = strings.waterHeater.valve;
 
-    let service = dependency.platformAccessory.getServiceById(dependency.Service.ContactSensor, subtype);
-    if (!service) {
-      service = dependency.platformAccessory.addService(dependency.Service.ContactSensor, name, subtype);
-      service.addOptionalCharacteristic(dependency.Characteristic.ConfiguredName);
-      service.setCharacteristic(dependency.Characteristic.ConfiguredName, name);
+    this.service = dependency.platformAccessory.getServiceById(dependency.Service.ContactSensor, subtype);
+    if (this.service === undefined) {
+      this.service = dependency.platformAccessory.addService(dependency.Service.ContactSensor, name, subtype);
+      this.service.addOptionalCharacteristic(dependency.Characteristic.ConfiguredName);
+      this.service.setCharacteristic(dependency.Characteristic.ConfiguredName, name);
     }
 
-    this.service = service;
-    this.update(isOpen, false);
+    this.update(valveStatus, false);
 
-    dependency.setUpdateHandler(MQTTKeys(MQTTKey.UNKNOWN, MQTTKey.VALVE_STATUS_U), async (_value: PrimitiveTypes, rawValue: unknown) => {
-      const isOpen = ShutOffValveAccessoryAddon.isOpen(rawValue);
-      if (isOpen !== undefined) {
-        this.update(isOpen);
-      }
+    dependency.setUpdateHandler(MQTTKeys(MQTTKey.UNKNOWN, MQTTKey.VALVE_STATUS_U), async (value: PrimitiveTypes) => {
+      this.update(value === 1);
     });
   }
 
   private update(isOpen: boolean, log: boolean = true) {
 
-    const { ContactSensorState } = this.dependency.Characteristic;
-    const state = isOpen ? ContactSensorState.CONTACT_NOT_DETECTED : ContactSensorState.CONTACT_DETECTED;
-    if (this.service.getCharacteristic(ContactSensorState).value === state) {
+    const characteristic = this.dependency.Characteristic.ContactSensorState;
+    const state = isOpen ? characteristic.CONTACT_NOT_DETECTED : characteristic.CONTACT_DETECTED;
+    if (this.service?.getCharacteristic(characteristic).value === state) {
       return;
     }
 
-    this.service.updateCharacteristic(ContactSensorState, state);
+    this.service?.updateCharacteristic(characteristic, state);
 
-    if (log) {
-      this.logIfDesired(isOpen ? strings.waterHeater.valveOpen : strings.waterHeater.valveClosed);
-    }
-  }
-
-  protected logIfDesired(message: string, ...parameters: string[]): void {
-
-    if (this.dependency.disableLogging && !this.dependency.debug) {
+    if (!log || (this.dependency.disableLogging && !this.dependency.debug)) {
       return;
     }
 
-    this.dependency.log.always(message, this.dependency.name, ...parameters);
+    this.dependency.log.always(isOpen ? strings.waterHeater.valveOpen : strings.waterHeater.valveClosed, this.dependency.name);
   }
 }
