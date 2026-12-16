@@ -3,7 +3,7 @@ import { PlatformAccessory, PlatformConfig as HBPlatformConfig } from 'homebridg
 export type ServiceType = typeof import('homebridge').Service;
 export type CharacteristicType = typeof import('homebridge').Characteristic;
 
-import { AlertSensorType, DeviceType, EquipmentType } from './enums.js';
+import { DeviceType, EquipmentType, SensorType } from './enums.js';
 
 import { History } from './history.js';
 import { Log } from '../tools/log.js';
@@ -22,7 +22,7 @@ export type DeviceDetails = {
   type?: DeviceType,
   serialNumber: string,
   ignore?: boolean,
-  featureAlert?: AlertSensorType,
+  featureAlert?: SensorType,
   featureEnergy?: boolean,
   featureHealth?: boolean,
   featureValve?: boolean,

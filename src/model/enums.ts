@@ -15,11 +15,11 @@ export enum DeviceType {
   WH_TANKLESS = 'WH_TANKLESS',
 }
 
-export enum AlertSensorType {
-  CONTACT = 'CONTACT',
-  LEAK = 'LEAK',
-  MOTION = 'MOTION',
-  OCCUPANCY = 'OCCUPANCY',
+export enum SensorType {
+  ContactSensor = 'ContactSensor',
+  LeakSensor = 'LeakSensor',
+  MotionSensor = 'MotionSensor',
+  OccupancySensor = 'OccupancySensor',
 }
 
 export type CharacteristicKey = CustomCharacteristicKey | HKCharacteristicKey | EveCharacteristicKey;
@@ -54,7 +54,16 @@ export enum EveCharacteristicKey {
   TotalConsumption = 'TotalConsumption',
 }
 
+export enum SensorCharacteristicKey {
+  ContactSensorState = 'ContactSensorState',
+  LeakDetected = 'LeakDetected',
+  MotionDetected = 'MotionDetected',
+  OccupancyDetected = 'OccupancyDetected',
+}
+
 export enum MQTTKey {
+  UNDEFINED = 'MQTT_KEY_UNDEFINED',
+  UNKNOWN = 'MQTT_KEY_UNKNOWN',
   ALARM_D = 'ALARM_01',
   ALERT_COUNT_D = 'ALRMALRT',
   ALERT_COUNT_U = '@ALERTCOUNT',
@@ -77,8 +86,6 @@ export enum MQTTKey {
   SETPOINT_D = 'WHTRSETP',
   SETPOINT_U = '@SETPOINT',
   TOTAL_CONSUMPTION_D = 'TOTALKWH',
-  UNDEFINED = 'MQTT_KEY_UNDEFINED',
-  UNKNOWN = 'MQTT_KEY_UNKNOWN',
   VALVE_STATUS_U = '@VALVESTATUS',
 }
 

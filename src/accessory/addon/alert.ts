@@ -1,19 +1,20 @@
-import { CharacteristicValue, PlatformAccessory, PrimitiveTypes, Service, WithUUID } from 'homebridge';
+import { PlatformAccessory, PrimitiveTypes, Service } from 'homebridge';
 
 import { OnUpdateHandler } from '../abstract/base.js';
 
 import { strings } from '../../i18n/i18n.js';
 
-import { AlertSensorType, MQTTKey, MQTTKeys } from '../../model/enums.js';
+import { MQTTKey, MQTTKeys, SensorCharacteristicKey, SensorType } from '../../model/enums.js';
 import { AccessoryDependency } from '../../model/types.js';
 
-type SensorDefinition = {
-  service: WithUUID<typeof Service>,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  characteristic: any,
-  alert: CharacteristicValue,
-  clear: CharacteristicValue,
-}
+export type SensorInfo = { characteristic: SensorCharacteristicKey };
+
+const SENSOR_MAP: { [key in SensorType]: SensorInfo } = {
+  [SensorType.ContactSensor]: { characteristic: SensorCharacteristicKey.ContactSensorState },
+  [SensorType.LeakSensor]: { characteristic: SensorCharacteristicKey.LeakDetected },
+  [SensorType.MotionSensor]: { characteristic: SensorCharacteristicKey.MotionDetected },
+  [SensorType.OccupancySensor]: { characteristic: SensorCharacteristicKey.OccupancyDetected },
+};
 
 export type AlertSensorDependency = AccessoryDependency & {
   name: string,
@@ -23,7 +24,7 @@ export type AlertSensorDependency = AccessoryDependency & {
 export class AlertSensorAccessoryAddon {
 
   private readonly service: Service;
-  private readonly sensor: SensorDefinition;
+  private readonly sensorInfo: SensorInfo;
 
   public static cleanupUnused(platformAccessory: PlatformAccessory, keep?: Service) {
 
@@ -34,16 +35,19 @@ export class AlertSensorAccessoryAddon {
     }
   }
 
-  constructor(private readonly dependency: AlertSensorDependency, alertCount: number | undefined, type: AlertSensorType = AlertSensorType.CONTACT) {
+  constructor(dependency: AlertSensorDependency, alertCount: number | undefined, type: SensorType) {
 
-    this.sensor = this.getSensorDefinition(type);
+    this.sensorInfo = SENSOR_MAP[type];
+    if (this.sensorInfo === undefined) {
+      throw new Error(`Unexpected sensor type '${type}'`);
+    }
 
     const subtype = AlertSensorAccessoryAddon.name;
     const name = strings.waterHeater.alert;
 
-    let service = dependency.platformAccessory.getServiceById(this.sensor.service, subtype);
+    let service = dependency.platformAccessory.getServiceById(type, subtype);
     if (!service) {
-      service = dependency.platformAccessory.addService(this.sensor.service, name, subtype);
+      service = dependency.platformAccessory.addService(dependency.Service[type], name, subtype);
       service.addOptionalCharacteristic(dependency.Characteristic.ConfiguredName);
       service.setCharacteristic(dependency.Characteristic.ConfiguredName, name);
     }
@@ -62,27 +66,7 @@ export class AlertSensorAccessoryAddon {
     });
   }
 
-  private getSensorDefinition(type: AlertSensorType): SensorDefinition {
-
-    const { Service, Characteristic } = this.dependency;
-
-    switch (type) {
-    case AlertSensorType.MOTION:
-      return { service: Service.MotionSensor, characteristic: Characteristic.MotionDetected, alert: true, clear: false };
-    case AlertSensorType.LEAK:
-      return { service: Service.LeakSensor, characteristic: Characteristic.LeakDetected,
-        alert: Characteristic.LeakDetected.LEAK_DETECTED, clear: Characteristic.LeakDetected.LEAK_NOT_DETECTED };
-    case AlertSensorType.OCCUPANCY:
-      return { service: Service.OccupancySensor, characteristic: Characteristic.OccupancyDetected,
-        alert: Characteristic.OccupancyDetected.OCCUPANCY_DETECTED, clear: Characteristic.OccupancyDetected.OCCUPANCY_NOT_DETECTED };
-    case AlertSensorType.CONTACT:
-    default:
-      return { service: Service.ContactSensor, characteristic: Characteristic.ContactSensorState,
-        alert: Characteristic.ContactSensorState.CONTACT_NOT_DETECTED, clear: Characteristic.ContactSensorState.CONTACT_DETECTED };
-    }
-  }
-
   private update(alertCount: number) {
-    this.service.updateCharacteristic(this.sensor.characteristic, alertCount > 0 ? this.sensor.alert : this.sensor.clear);
+    this.service.updateCharacteristic(this.sensorInfo.characteristic, alertCount > 0 ? 1 : 0);
   }
 }
