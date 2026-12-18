@@ -4,6 +4,10 @@ import { TemperatureControlAccessory, TemperatureDefaults } from './temperatureC
 
 import { OnUpdateHandler } from '../abstract/base.js';
 
+import { AlertSensorAccessoryAddon } from '../addon/alert.js';
+import { HealthAccessoryAddon } from '../addon/health.js';
+import { ShutOffValveAccessoryAddon } from '../addon/valve.js';
+
 import { strings } from '../../i18n/i18n.js';
 
 import { AccessoryType, CustomCharacteristicKey, EveCharacteristicKey, HKCharacteristicKey, MQTTKey, MQTTKeys } from '../../model/enums.js';
@@ -82,6 +86,27 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
     this.setup(CustomCharacteristicKey.AmbientTemperature, startingAmbientTemperature, MQTTKeys(MQTTKey.AMBIENT_TEMP_D, MQTTKey.UNDEFINED), async (value) => {
       this.onUpdate(CustomCharacteristicKey.AmbientTemperature, value);
     });
+
+    const device = dependency.device;
+
+    if (device?.featureAlert !== undefined) {
+      const alertDependency = { name: this.name, setUpdateHandler: this.setUpdateHandler.bind(this), ...dependency };
+      new AlertSensorAccessoryAddon(alertDependency, data['@ALERTCOUNT'], device.featureAlert);
+    } else {
+      AlertSensorAccessoryAddon.cleanupUnused(dependency.platformAccessory);
+    }
+
+    if (device?.featureHealth === true) {
+      const healthDependency = { setup: this.setup.bind(this), bindOnUpdateNumeric: this.bindOnUpdateNumeric.bind(this) };
+      new HealthAccessoryAddon(healthDependency, data);
+    }
+
+    if (device?.featureValve === true) {
+      const valveDependency = { name: this.name, setUpdateHandler: this.setUpdateHandler.bind(this), ...dependency };
+      new ShutOffValveAccessoryAddon(valveDependency, data['@VALVESTATUS']?.value === 1);
+    } else {
+      ShutOffValveAccessoryAddon.cleanupUnused(dependency.platformAccessory);
+    }
   }
 
   private getRecoveryRate(temperature: number): number {
