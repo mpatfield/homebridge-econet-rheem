@@ -33,8 +33,6 @@ Visit the [Wiki](https://github.com/mpatfield/homebridge-econet-rheem/wiki) for 
 
 [fakegato-history](https://github.com/simont77/fakegato-history) by [@simont77](https://github.com/sponsors/simont77) *Copyright © 2017*
 
-[@r3tr3ad](https://github.com/r3tr3ad) for helping debug the thermostat implementation.
-
 [Keryan Belahcene](https://www.instagram.com/keryan.me) for creating the [Flume](https://github.com/homebridge-plugins/homebridge-flume) header logo which I adapted for this plugin
 
 And to the amazing creators/contributors of [Homebridge](https://homebridge.io) who made this plugin possible!

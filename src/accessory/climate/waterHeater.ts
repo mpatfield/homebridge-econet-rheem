@@ -4,10 +4,15 @@ import { TemperatureControlAccessory, TemperatureDefaults } from './temperatureC
 
 import { OnUpdateHandler } from '../abstract/base.js';
 
+import { AlertSensorAccessoryAddon } from '../addon/alert.js';
+import { HealthAccessoryAddon } from '../addon/health.js';
+import { ShutOffValveAccessoryAddon } from '../addon/valve.js';
+
 import { strings } from '../../i18n/i18n.js';
 
 import { AccessoryType, CustomCharacteristicKey, EveCharacteristicKey, HKCharacteristicKey, MQTTKey, MQTTKeys } from '../../model/enums.js';
 import { HistoryType } from '../../model/history.js';
+import { EconetApi } from '../../model/http.js';
 import { AccessoryDependency, WaterHeaterData } from '../../model/types.js';
 
 import { HOUR } from '../../tools/time.js';
@@ -58,6 +63,13 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
     this.setup(EveCharacteristicKey.TotalConsumption, startingTotalConsumption, MQTTKeys(MQTTKey.TOTAL_CONSUMPTION_D, MQTTKey.UNDEFINED),
       this.bindOnUpdateNumeric(EveCharacteristicKey.TotalConsumption, strings.waterHeater.totalConsumption));
 
+    if (!this.isDeviceAuth && dependency.device?.featureEnergy === true) {
+      this.setupCharacteristic(EveCharacteristicKey.TotalConsumption, startingTotalConsumption);
+      EconetApi.watchTotalEnergyUsage(data, (total) => {
+        this.onUpdate(EveCharacteristicKey.TotalConsumption, total, strings.waterHeater.totalConsumption.replace('%d', total.toFixed(2)));
+      });
+    }
+
     const hotWaterAvailable = this.getHotWaterAvailable(data['@HOTWATER']);
     this.setup(CustomCharacteristicKey.HotWaterAvailable, hotWaterAvailable, MQTTKeys(MQTTKey.HOT_WATER_AVAILABLE_D, MQTTKey.HOT_WATER_AVAILABLE_U),
       async (value) => {
@@ -66,32 +78,59 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
       },
     );
 
-    this.setup(CustomCharacteristicKey.RecoveryRate, 0, MQTTKeys(MQTTKey.CURRENT_TEMP_D, MQTTKey.UNDEFINED), async (value) => {
-      this.onUpdate(CustomCharacteristicKey.RecoveryRate, this.getRecoveryRate(value as number));
+    this.setup(CustomCharacteristicKey.TemperatureDelta, 0, MQTTKeys(MQTTKey.CURRENT_TEMP_D, MQTTKey.UNDEFINED), async (value) => {
+      this.onUpdate(CustomCharacteristicKey.TemperatureDelta, this.getTemperatureDelta(value as number));
     });
+
+    const recoveryRate = this.service.getCharacteristic(this.characteristicFromKey(CustomCharacteristicKey.RecoveryRate));
+    if (recoveryRate !== undefined) {
+      this.service.removeCharacteristic(recoveryRate);
+    }
 
     const startingAmbientTemperature = this.getProperty(CustomCharacteristicKey.AmbientTemperature) ?? 0;
     this.setup(CustomCharacteristicKey.AmbientTemperature, startingAmbientTemperature, MQTTKeys(MQTTKey.AMBIENT_TEMP_D, MQTTKey.UNDEFINED), async (value) => {
       this.onUpdate(CustomCharacteristicKey.AmbientTemperature, value);
     });
+
+    const device = dependency.device;
+
+    if (device?.featureAlert !== undefined) {
+      const alertDependency = { name: this.name, setUpdateHandler: this.setUpdateHandler.bind(this), ...dependency };
+      new AlertSensorAccessoryAddon(alertDependency, data['@ALERTCOUNT'], device.featureAlert);
+    } else {
+      AlertSensorAccessoryAddon.cleanupUnused(dependency.platformAccessory);
+    }
+
+    if (device?.featureHealth === true) {
+      const healthDependency = { setup: this.setup.bind(this), bindOnUpdateNumeric: this.bindOnUpdateNumeric.bind(this) };
+      new HealthAccessoryAddon(healthDependency, data);
+    }
+
+    if (device?.featureValve === true) {
+      const valveDependency = { name: this.name, setUpdateHandler: this.setUpdateHandler.bind(this), ...dependency };
+      new ShutOffValveAccessoryAddon(valveDependency, data['@VALVESTATUS']?.value === 1);
+    } else {
+      ShutOffValveAccessoryAddon.cleanupUnused(dependency.platformAccessory);
+    }
   }
 
-  private getRecoveryRate(temperature: number): number {
+  private getTemperatureDelta(temperature: number): number {
 
-    let recoveryRate = 0;
+    let delta = 0;
 
     const currentEntry: TemperatureEntry = { temperature: temperature, timestamp: Date.now() };
-    if (this.lastTemperatureEntry !== undefined && currentEntry.temperature > this.lastTemperatureEntry.temperature) {
+    if (this.lastTemperatureEntry !== undefined) {
 
       const deltaTemp = currentEntry.temperature - this.lastTemperatureEntry.temperature;
       const deltaTime = currentEntry.timestamp - this.lastTemperatureEntry.timestamp;
 
-      recoveryRate = (deltaTemp / deltaTime) * HOUR;
+      delta = (deltaTemp / deltaTime) * HOUR;
+      delta = Math.sign(delta) * Math.round(Math.abs(delta) * 10) / 10;
     }
 
     this.lastTemperatureEntry = currentEntry;
 
-    return recoveryRate;
+    return delta;
   }
 
   private bindOnCurrentStateUpdate(): OnUpdateHandler {

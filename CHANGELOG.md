@@ -2,14 +2,31 @@
 
 All notable changes to homebridge-econet-rheem will be documented in this file.
 
+## 1.9.0-alpha.0 ()
+
+### Added
+- `Ignore Device` setting to remove individual device from HomeKit
+- Optionally attach a sensor (leak, contact, occupancy, or motion) for water heater alerts
+- Optionally display total/lifetime energy use in the ([Eve App](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Eve-App-Support))
+    - Note that this polls a Rheem endpoint which increases the liklihood of being rate-limited
+    - This feature is not necessary if you are using [Advanced Setup](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Advanced-Setup)
+- Optionally show compressor/element health in the ([Eve App](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Eve-App-Support))
+- Optionally attach a contact sensor for a water heater shut-off valve
+
+### Changed
+- Replaced "Recovery Rate" with "Temperature Δ (Delta)" in ([Eve App](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Eve-App-Support))
+    - Allows monitoring of both recovery rate (positive values) or standby losses (negative values)
+- Updated dependencies
+
+### Notes
+- HUGE shoutout to [@ukaratay](https://github.com/sponsors/ukaratay) for adding all of the new features. Thank you!!
+- Please consider giving this plugin a ⭐️ on [GitHub](https://github.com/mpatfield/homebridge-econet-rheem) if you're finding it useful!
+
 ## 1.8.3 (2026-12-08)
 
 ### Changed
 - Improved recovery from 400 errors and MQTT disconnects (Thanks, [@rjcady](https://github.com/sponsors/rjcady)!)
 - Updated dependencies
-
-### Notes
-Please consider giving this plugin a ⭐️ on [GitHub](https://github.com/mpatfield/homebridge-econet-rheem) if you're finding it useful!
 
 ## 1.8.2 (2026-11-24)
 
