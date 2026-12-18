@@ -7,13 +7,13 @@ import { strings } from '../../i18n/i18n.js';
 import { MQTTKey, MQTTKeys, SensorCharacteristicKey, SensorType } from '../../model/enums.js';
 import { AccessoryDependency } from '../../model/types.js';
 
-export type SensorInfo = { characteristic: SensorCharacteristicKey };
+export type SensorInfo = { characteristicKey: SensorCharacteristicKey };
 
 const SENSOR_MAP: { [key in SensorType]: SensorInfo } = {
-  [SensorType.ContactSensor]: { characteristic: SensorCharacteristicKey.ContactSensorState },
-  [SensorType.LeakSensor]: { characteristic: SensorCharacteristicKey.LeakDetected },
-  [SensorType.MotionSensor]: { characteristic: SensorCharacteristicKey.MotionDetected },
-  [SensorType.OccupancySensor]: { characteristic: SensorCharacteristicKey.OccupancyDetected },
+  [SensorType.ContactSensor]: { characteristicKey: SensorCharacteristicKey.ContactSensorState },
+  [SensorType.LeakSensor]: { characteristicKey: SensorCharacteristicKey.LeakDetected },
+  [SensorType.MotionSensor]: { characteristicKey: SensorCharacteristicKey.MotionDetected },
+  [SensorType.OccupancySensor]: { characteristicKey: SensorCharacteristicKey.OccupancyDetected },
 };
 
 export type AlertSensorDependency = AccessoryDependency & {
@@ -35,7 +35,7 @@ export class AlertSensorAccessoryAddon {
     }
   }
 
-  constructor(dependency: AlertSensorDependency, alertCount: number | undefined, type: SensorType) {
+  constructor(private readonly dependency: AlertSensorDependency, alertCount: number | undefined, type: SensorType) {
 
     this.sensorInfo = SENSOR_MAP[type];
     if (this.sensorInfo === undefined) {
@@ -67,6 +67,7 @@ export class AlertSensorAccessoryAddon {
   }
 
   private update(alertCount: number) {
-    this.service.updateCharacteristic(this.sensorInfo.characteristic, alertCount > 0 ? 1 : 0);
+    const characteristic = this.dependency.Characteristic[this.sensorInfo.characteristicKey];
+    this.service.updateCharacteristic(characteristic, alertCount > 0 ? 1 : 0);
   }
 }
