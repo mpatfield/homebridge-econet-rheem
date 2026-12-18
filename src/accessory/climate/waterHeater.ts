@@ -78,9 +78,14 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
       },
     );
 
-    this.setup(CustomCharacteristicKey.RecoveryRate, 0, MQTTKeys(MQTTKey.CURRENT_TEMP_D, MQTTKey.UNDEFINED), async (value) => {
-      this.onUpdate(CustomCharacteristicKey.RecoveryRate, this.getRecoveryRate(value as number));
+    this.setup(CustomCharacteristicKey.TemperatureDelta, 0, MQTTKeys(MQTTKey.CURRENT_TEMP_D, MQTTKey.UNDEFINED), async (value) => {
+      this.onUpdate(CustomCharacteristicKey.TemperatureDelta, this.getTemperatureDelta(value as number));
     });
+
+    const recoveryRate = this.service.getCharacteristic(this.characteristicFromKey(CustomCharacteristicKey.RecoveryRate));
+    if (recoveryRate !== undefined) {
+      this.service.removeCharacteristic(recoveryRate);
+    }
 
     const startingAmbientTemperature = this.getProperty(CustomCharacteristicKey.AmbientTemperature) ?? 0;
     this.setup(CustomCharacteristicKey.AmbientTemperature, startingAmbientTemperature, MQTTKeys(MQTTKey.AMBIENT_TEMP_D, MQTTKey.UNDEFINED), async (value) => {
@@ -109,22 +114,23 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
     }
   }
 
-  private getRecoveryRate(temperature: number): number {
+  private getTemperatureDelta(temperature: number): number {
 
-    let recoveryRate = 0;
+    let delta = 0;
 
     const currentEntry: TemperatureEntry = { temperature: temperature, timestamp: Date.now() };
-    if (this.lastTemperatureEntry !== undefined && currentEntry.temperature > this.lastTemperatureEntry.temperature) {
+    if (this.lastTemperatureEntry !== undefined) {
 
       const deltaTemp = currentEntry.temperature - this.lastTemperatureEntry.temperature;
       const deltaTime = currentEntry.timestamp - this.lastTemperatureEntry.timestamp;
 
-      recoveryRate = (deltaTemp / deltaTime) * HOUR;
+      delta = (deltaTemp / deltaTime) * HOUR;
+      delta = Math.sign(delta) * Math.round(Math.abs(delta) * 10) / 10;
     }
 
     this.lastTemperatureEntry = currentEntry;
 
-    return recoveryRate;
+    return delta;
   }
 
   private bindOnCurrentStateUpdate(): OnUpdateHandler {
