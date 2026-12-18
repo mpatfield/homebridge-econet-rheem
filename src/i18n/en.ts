@@ -124,7 +124,7 @@ const en = {
   },
 
   waterHeater: {
-    alert: 'Alert',
+    alert: '%s Alert', // device name
     compressorHealth: '%s compressor health is %d%', // device name
     currentConsumption: '%s consumption is %dW', // accessory name, value
     disabled: '%s is disabled', // device name
@@ -134,7 +134,7 @@ const en = {
     enabled: '%s is enabled', // device name
     enabledSet: 'Setting %s to enabled…', // device name
     running: '%s is heating', // device name
-    valve: 'Shut-Off Valve',
+    valve: '%s Valve', // device name
     valveClosed: '%s shut-off valve is closed', // device name
     valveOpen: '%s shut-off valve is open', // device name
     totalConsumption: '%s consumption is %dkWh', // accessory name, value

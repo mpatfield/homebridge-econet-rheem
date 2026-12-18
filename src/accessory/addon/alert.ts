@@ -42,12 +42,11 @@ export class AlertSensorAccessoryAddon {
       throw new Error(`Unexpected sensor type '${type}'`);
     }
 
-    const subtype = AlertSensorAccessoryAddon.name;
-    const name = strings.waterHeater.alert;
+    const name = strings.waterHeater.alert.replace('%s', dependency.name);
 
-    let service = dependency.platformAccessory.getServiceById(type, subtype);
+    let service = dependency.platformAccessory.getServiceById(dependency.Service[type], AlertSensorAccessoryAddon.name);
     if (!service) {
-      service = dependency.platformAccessory.addService(dependency.Service[type], name, subtype);
+      service = dependency.platformAccessory.addService(dependency.Service[type], name, AlertSensorAccessoryAddon.name);
       service.addOptionalCharacteristic(dependency.Characteristic.ConfiguredName);
       service.setCharacteristic(dependency.Characteristic.ConfiguredName, name);
     }

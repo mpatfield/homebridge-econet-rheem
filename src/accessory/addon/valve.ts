@@ -27,12 +27,11 @@ export class ShutOffValveAccessoryAddon {
 
   constructor(private readonly dependency: ShutOffValveDependency, valveStatus: boolean) {
 
-    const subtype = ShutOffValveAccessoryAddon.name;
-    const name = strings.waterHeater.valve;
+    const name = strings.waterHeater.valve.replace('%s', dependency.name);
 
-    this.service = dependency.platformAccessory.getServiceById(dependency.Service.ContactSensor, subtype);
+    this.service = dependency.platformAccessory.getServiceById(dependency.Service.ContactSensor, ShutOffValveAccessoryAddon.name);
     if (this.service === undefined) {
-      this.service = dependency.platformAccessory.addService(dependency.Service.ContactSensor, name, subtype);
+      this.service = dependency.platformAccessory.addService(dependency.Service.ContactSensor, name, ShutOffValveAccessoryAddon.name);
       this.service.addOptionalCharacteristic(dependency.Characteristic.ConfiguredName);
       this.service.setCharacteristic(dependency.Characteristic.ConfiguredName, name);
     }
