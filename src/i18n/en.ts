@@ -11,8 +11,8 @@ const en = {
     compressorHealth: 'Compressor Health',
     elementHealth: 'Element Health',
     hotWaterAvailable: 'Hot Water',
-    recoveryRate: 'Recovery Rate',
-    recoveryRateUnits: '° per hour',
+    TemperatureDelta: 'Temperature Δ',
+    TemperatureDeltaUnits: '° per hour',
   },
 
   config: {

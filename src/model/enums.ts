@@ -30,7 +30,9 @@ export enum CustomCharacteristicKey {
   CompressorHealth = 'CompressorHealth',
   ElementHealth = 'ElementHealth',
   HotWaterAvailable = 'HotWaterAvailable',
+  /** @deprecated */
   RecoveryRate = 'RecoveryRate',
+  TemperatureDelta = 'TemperatureDelta',
 }
 
 export enum HKCharacteristicKey {
