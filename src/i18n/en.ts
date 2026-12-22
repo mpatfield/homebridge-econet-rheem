@@ -130,14 +130,15 @@ const en = {
     disabled: '%s is disabled', // device name
     disabledSet: 'Setting %s to disabled…', // device name
     elementHealth: '%s element health is %d%', // device name
-    idle: '%s is idle', // device name
     enabled: '%s is enabled', // device name
     enabledSet: 'Setting %s to enabled…', // device name
+    idle: '%s is idle', // device name
+    ignoreEnergy: 'Total Consumption feature is unnecessary for %s. Ignoring…', // device name
     running: '%s is heating', // device name
+    totalConsumption: '%s consumption is %dkWh', // accessory name, value
     valve: '%s Valve', // device name
     valveClosed: '%s shut-off valve is closed', // device name
     valveOpen: '%s shut-off valve is open', // device name
-    totalConsumption: '%s consumption is %dkWh', // accessory name, value
   },
 };
 

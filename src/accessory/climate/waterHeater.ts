@@ -63,11 +63,15 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
     this.setup(EveCharacteristicKey.TotalConsumption, startingTotalConsumption, MQTTKeys(MQTTKey.TOTAL_CONSUMPTION_D, MQTTKey.UNDEFINED),
       this.bindOnUpdateNumeric(EveCharacteristicKey.TotalConsumption, strings.waterHeater.totalConsumption));
 
-    if (!this.isDeviceAuth && dependency.device?.featureEnergy === true) {
-      this.setupCharacteristic(EveCharacteristicKey.TotalConsumption, startingTotalConsumption);
-      EconetApi.watchTotalEnergyUsage(data, (total) => {
-        this.onUpdate(EveCharacteristicKey.TotalConsumption, total, strings.waterHeater.totalConsumption.replace('%d', total.toFixed(2)));
-      });
+    if (dependency.device?.featureEnergy === true) {
+      if (this.isDeviceAuth) {
+        this.log.warning(strings.waterHeater.ignoreEnergy, this.name);
+      } else {
+        this.setupCharacteristic(EveCharacteristicKey.TotalConsumption, startingTotalConsumption);
+        EconetApi.watchTotalEnergyUsage(data, (total) => {
+          this.onUpdate(EveCharacteristicKey.TotalConsumption, total, strings.waterHeater.totalConsumption.replace('%d', total.toFixed(2)));
+        });
+      }
     }
 
     const hotWaterAvailable = this.getHotWaterAvailable(data['@HOTWATER']);
