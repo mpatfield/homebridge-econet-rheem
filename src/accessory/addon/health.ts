@@ -1,39 +1,52 @@
 import { Characteristic, CharacteristicValue } from 'homebridge';
 
-import { OnUpdateHandler } from '../abstract/base.js';
-
 import { strings } from '../../i18n/i18n.js';
 
-import { CharacteristicKey, CustomCharacteristicKey, MQTTKey, MQTTKeys } from '../../model/enums.js';
+import { CharacteristicKey, CustomCharacteristicKey } from '../../model/enums.js';
+import { EconetApi } from '../../model/http.js';
 import { WaterHeaterData } from '../../model/types.js';
 
 export type HealthDependency = {
-  setup: (characteristicKey: CharacteristicKey, startingValue: CharacteristicValue, mqttKeys: MQTTKeys, onUpdateHandler: OnUpdateHandler)
-    => Characteristic | undefined,
-  bindOnUpdateNumeric: (charKey: CharacteristicKey, logTemplate: string) => OnUpdateHandler,
+  setupCharacteristic: (characteristicKey: CharacteristicKey, startingValue: CharacteristicValue) => Characteristic | undefined,
+  onUpdate(key: CharacteristicKey, value: CharacteristicValue, logString: string | undefined): boolean,
 }
 
 export class HealthAccessoryAddon {
 
+  private element?: number;
+  private compressor?: number;
+
   constructor(dependency: HealthDependency, data: WaterHeaterData) {
 
-    const elementHealth = data['@TANK']?.value;
-    if (elementHealth !== undefined) {
-      dependency.setup(
+    this.element = data['@TANK']?.value;
+    if (this.element !== undefined) {
+      dependency.setupCharacteristic(
         CustomCharacteristicKey.ElementHealth,
-        elementHealth,
-        MQTTKeys(MQTTKey.UNKNOWN, MQTTKey.ELEMENT_HEALTH_U),
-        dependency.bindOnUpdateNumeric(CustomCharacteristicKey.ElementHealth, strings.waterHeater.elementHealth));
-    }
-
-    const compressorHealth = data['@COMBUSTION']?.value;
-    if (compressorHealth !== undefined) {
-      dependency.setup(
-        CustomCharacteristicKey.CompressorHealth,
-        compressorHealth,
-        MQTTKeys(MQTTKey.UNKNOWN, MQTTKey.COMPRESSOR_HEALTH_U),
-        dependency.bindOnUpdateNumeric(CustomCharacteristicKey.CompressorHealth, strings.waterHeater.compressorHealth),
+        this.element,
       );
     }
+
+    this.compressor = data['@COMBUSTION']?.value;
+    if (this.compressor !== undefined) {
+      dependency.setupCharacteristic(
+        CustomCharacteristicKey.CompressorHealth,
+        this.compressor,
+      );
+    }
+
+    EconetApi.watchHealth(data, (update) => {
+
+      this.element = update['@TANK']?.value;
+      if (this.element !== undefined) {
+        const logString = strings.waterHeater.elementHealth.replace('%d', this.element.toString());
+        dependency.onUpdate(CustomCharacteristicKey.ElementHealth, this.element, logString);
+      }
+
+      this.compressor = update['@COMBUSTION']?.value;
+      if (this.compressor !== undefined) {
+        const logString = strings.waterHeater.compressorHealth.replace('%d', this.compressor.toString());
+        dependency.onUpdate(CustomCharacteristicKey.CompressorHealth, this.compressor, logString);
+      }
+    });
   }
 }

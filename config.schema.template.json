@@ -207,7 +207,7 @@
                   "displayFlex": true,
                   "flex-direction": "row",
                   "condition": {
-                    "functionBody": "const device = model.devices?.[arguments[1]]; return device?.ignore !== true && device?.type?.startsWith('WH_') && device?.deviceName === undefined && device?.activeKey === undefined;"
+                    "functionBody": "const device = model.devices?.[arguments[1]]; return device?.ignore !== true && device?.type?.startsWith('WH_');"
                   },
                   "items": [
                     {
@@ -216,7 +216,10 @@
                     },
                     {
                       "key": "devices[].featureEnergy",
-                      "flex": "0 0 33%"
+                      "flex": "0 0 33%",
+                      "condition": {
+                        "functionBody": "const device = model.devices?.[arguments[1]]; return device?.deviceName === undefined && device?.activeKey === undefined;"
+                      }
                     }
                   ]
                 },

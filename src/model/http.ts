@@ -4,14 +4,17 @@ import { setTimeout as setTimeoutAsync } from 'node:timers/promises';
 import { DeviceAuth, UserAuth } from './auth.js';
 
 import { EquipmentType } from './enums.js';
-import { DeviceDetails, DeviceTokenData, EnergyUsageResponse, EquipmentData, LocationsResponse, UserTokenData } from './types.js';
+import {
+  DeviceDetails, DeviceTokenData, EnergyUsageResponse, EquipmentData,
+  HealthResponse, LocationsResponse, UserTokenData, WaterHeaterData,
+} from './types.js';
 
 import { strings } from '../i18n/i18n.js';
 
 import { RHEEMCONNECT_HOST, CLEARBLADE_KEY, CLEARBLADE_SECRET } from '../homebridge/settings.js';
 
 import { Log } from '../tools/log.js';
-import { DELAYS, MINUTE, SECOND } from '../tools/time.js';
+import { DELAYS, HOUR, MINUTE, SECOND } from '../tools/time.js';
 
 const BASE_HEADERS = {
   'ClearBlade-SystemKey': CLEARBLADE_KEY,
@@ -26,7 +29,8 @@ const AUTH_DEVICE_URL = `${BASE_URL_V2}/devices/${CLEARBLADE_KEY}/auth`;
 const LOCATIONS_URL = `${BASE_URL_V1}/code/${CLEARBLADE_KEY}/getUserDataForApp`;
 const DYNAMIC_ACTION_URL = `${BASE_URL_V1}/code/${CLEARBLADE_KEY}/dynamicAction`;
 
-const ENERGY_USAGE_INTERVAL = 30 * MINUTE;
+const ENERGY_USAGE_POLL_INTERVAL = 30 * MINUTE;
+const HEALTH_POLL_INTERVAL = 6 * HOUR;
 
 const HTTP_TIMEOUT = 10 * SECOND;
 
@@ -249,57 +253,6 @@ export class EconetApi {
     return DeviceAuth.save(device.serialNumber, tokenData, this.dependency.email);
   }
 
-  public static watchTotalEnergyUsage(equipmentData: EquipmentData, onUpdate: (total: number) => void) {
-    EconetApi.instance?.watchTotalEnergyUsage(equipmentData, onUpdate);
-  }
-
-  private watchTotalEnergyUsage(equipmentData: EquipmentData, onUpdate: (total: number) => void) {
-
-    let isUpdating = false;
-
-    const update = async () => {
-
-      if (isUpdating) {
-        return;
-      }
-
-      isUpdating = true;
-      try {
-        const total = await this.getTotalEnergyUsage(equipmentData);
-        if (total !== undefined) {
-          onUpdate(total);
-        }
-      } finally {
-        isUpdating = false;
-      }
-    };
-
-    update();
-    const timeout = setInterval(update, ENERGY_USAGE_INTERVAL);
-    this.abortController.signal.addEventListener('abort', () => clearInterval(timeout), { once: true });
-  }
-
-  private async getTotalEnergyUsage(equipmentData: EquipmentData): Promise<number | undefined> {
-
-    const data = {
-      ACTION: 'waterheaterUsageReportView',
-      device_name: equipmentData.device_name,
-      serial_number: equipmentData.serial_number,
-      start_date: '2000-01-01T00:00:00.000Z',
-      end_date: new Date().toISOString(),
-      usage_type: 'energyUsage',
-    };
-
-    const usageData = await this.httpRequest<EnergyUsageResponse>(this.getTotalEnergyUsage.name, data, DYNAMIC_ACTION_URL);
-
-    const usage = usageData?.results?.energy_usage?.data;
-    if (!Array.isArray(usage)) {
-      return;
-    }
-
-    return usage.reduce((total, entry) => total + (typeof entry.value === 'number' ? entry.value : 0), 0);
-  }
-
   private async getLocations(): Promise<EquipmentData[] | undefined> {
       
     const data = { 'resource': 'friedrich' };
@@ -352,5 +305,100 @@ export class EconetApi {
     }
 
     return true;
+  }
+
+  private startPolling(interval: number, tick: () => (Promise<void>)) {
+
+    let isUpdating = false;
+
+    const update = async () => {
+
+      if (isUpdating) {
+        return;
+      }
+
+      isUpdating = true;
+      try {
+        await tick();
+      } finally {
+        isUpdating = false;
+      }
+    };
+
+    update();
+    const timeout = setInterval(update, interval);
+    this.abortController.signal.addEventListener('abort', () => clearInterval(timeout), { once: true });
+  }
+
+  public static watchTotalEnergyUsage(equipmentData: EquipmentData, onUpdate: (total: number) => void) {
+    EconetApi.instance?.watchTotalEnergyUsage(equipmentData, onUpdate);
+  }
+
+  private watchTotalEnergyUsage(equipmentData: EquipmentData, onUpdate: (total: number) => void) {
+    this.startPolling(ENERGY_USAGE_POLL_INTERVAL, async () => {
+
+      const data = {
+        ACTION: 'waterheaterUsageReportView',
+        device_name: equipmentData.device_name,
+        serial_number: equipmentData.serial_number,
+        start_date: '2000-01-01T00:00:00.000Z',
+        end_date: new Date().toISOString(),
+        usage_type: 'energyUsage',
+      };
+
+      const usageData = await this.httpRequest<EnergyUsageResponse>(this.watchTotalEnergyUsage.name, data, DYNAMIC_ACTION_URL);
+
+      const usage = usageData?.results?.energy_usage?.data;
+      if (!Array.isArray(usage)) {
+        return;
+      }
+
+      const total = usage.reduce((total, entry) => total + (typeof entry.value === 'number' ? entry.value : 0), 0);
+      if (total !== undefined) {
+        onUpdate(total);
+      }
+    });
+  }
+
+  public static watchHealth(equipmentData: EquipmentData, onUpdate: (data: WaterHeaterData) => void) {
+    EconetApi.instance?.watchHealth(equipmentData, onUpdate);
+  }
+
+  private watchHealth(equipmentData: EquipmentData, onUpdate: (data: WaterHeaterData) => void) {
+
+    this.startPolling(HEALTH_POLL_INTERVAL, async () => {
+
+      const data = {
+        ACTION: 'waterheaterHealthView',
+        device_name: equipmentData.device_name,
+        serial_number: equipmentData.serial_number,
+      };
+
+      const healthResponse = await this.httpRequest<HealthResponse>(this.watchHealth.name, data, DYNAMIC_ACTION_URL);
+
+      const healthData = healthResponse?.results?.data;
+      if (!Array.isArray(healthData)) {
+        return;
+      }
+
+      const updatedData: WaterHeaterData = { ...equipmentData };
+      healthData.forEach( (entry) => {
+
+        if (entry.value?.value !== undefined) {
+          return;
+        }
+
+        switch (entry.name) {
+        case '@TANK':
+        case '@COMBUSTION':
+          updatedData[entry.name] = entry.value;
+          break;
+        }
+      });
+
+      if (updatedData !== undefined) {
+        onUpdate(updatedData);
+      }
+    });
   }
 }

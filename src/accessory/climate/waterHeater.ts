@@ -102,7 +102,7 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
     }
 
     if (device?.featureHealth === true) {
-      const healthDependency = { setup: this.setup.bind(this), bindOnUpdateNumeric: this.bindOnUpdateNumeric.bind(this) };
+      const healthDependency = { setupCharacteristic: this.setupCharacteristic.bind(this), onUpdate: this.onUpdate.bind(this) };
       new HealthAccessoryAddon(healthDependency, data);
     }
 

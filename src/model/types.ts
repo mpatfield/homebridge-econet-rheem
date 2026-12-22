@@ -63,6 +63,10 @@ export type EnergyUsageResponse = {
   results?: { energy_usage?: { data?: { name: string, value: number }[] } },
 }
 
+export type HealthResponse = {
+  results?: { data?: { name?: string, value?: NumberValue }[] },
+}
+
 export type LocationsResponse = {
   results: {locations: LocationData[]},
 }

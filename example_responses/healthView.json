@@ -1,0 +1,86 @@
+{
+   "results":{
+      "data":[
+         {
+            "align":"center",
+            "name":"@LEAKINSTALLED",
+            "title":"Leak sensor not installed",
+            "type":"IMAGE_TEXT_BUTTON_VIEW",
+            "value":{
+               "constraints":{
+                  "align":"center",
+                  "bgcolor":"#bec2bf",
+                  "enumText":[
+                     "No ",
+                     "Yes"
+                  ],
+                  "enumTextIcon":[
+                     
+                  ],
+                  "fontcolor":"#000000",
+                  "lowerLimit":0,
+                  "upperLimit":1
+               },
+               "status":"",
+               "title":"Leak sensor not installed",
+               "value":0
+            }
+         },
+         {
+            "align":"center",
+            "name":"@VALVESTATUS",
+            "title":"Shut-OFF Valve not installed",
+            "type":"IMAGE_TEXT_BUTTON_VIEW",
+            "value":{
+               "constraints":{
+                  "align":"center",
+                  "bgcolor":"#bec2bf",
+                  "fontcolor":"#000000"
+               },
+               "status":"",
+               "title":"Shut-OFF Valve not installed",
+               "value":1
+            }
+         },
+         {
+            "name":"@HEALTHALERT",
+            "title":"",
+            "type":"ALERT_LABEL_VIEW"
+         },
+         {
+            "name":"@COMBUSTION",
+            "status":"Powered Anode Protecting Tank",
+            "title":"Compressor Health",
+            "type":"HEALTH_PROGRESS_BAR",
+            "units":"%",
+            "value":{
+               "constraints":{
+                  "formatDecimal":1,
+                  "green":55,
+                  "lowerLimit":0,
+                  "orange":25,
+                  "red":20,
+                  "units":"HRS",
+                  "upperLimit":10000000
+               },
+               "status":"Compressor life is normal",
+               "value":100
+            }
+         },
+         {
+            "name":"@TANK",
+            "status":"Operating Normally",
+            "title":"Element Health",
+            "type":"HEALTH_PROGRESS_BAR",
+            "units":"%"
+         }
+      ],
+      "displayName":{
+         "type":"TEXT_LABEL",
+         "value":"Product Health"
+      }
+   },
+   "success":true,
+   "logs":"",
+   "stack":""
+}
