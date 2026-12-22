@@ -48,6 +48,7 @@ export type MQTTDependency = {
   device?: DeviceDetails,
   macAddress: string,
   debug: boolean,
+  saveData: boolean,
 }
 
 export class MQTT {
@@ -178,7 +179,7 @@ export class MQTT {
         listener.mqttMessageReceived(parsed);
       }
 
-      if (this.dependency.debug) {
+      if (this.dependency.debug || this.dependency.saveData) {
         this.saveData(parsed);
       }
 

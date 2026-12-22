@@ -97,6 +97,9 @@
       },
       "debug": {
         "type": "boolean"
+      },
+      "saveMQTTData": {
+        "type": "boolean"
       }
     },
     "allOf": [

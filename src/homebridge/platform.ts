@@ -158,6 +158,7 @@ export class EconetRheemPlatform implements DynamicPlatformPlugin {
         history,
         disableLogging: this.config.disableLogging === true,
         debug: this.config.debug === true,
+        saveMQTTData: this.config.saveMQTTData === true,
         email: this.config.email,
         auth: deviceAuth ?? userAuth,
         device: device,

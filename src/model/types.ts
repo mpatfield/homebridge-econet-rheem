@@ -16,6 +16,7 @@ export type PlatformConfig = HBPlatformConfig & {
   enableHistory?: boolean,
   disableLogging?: boolean,
   debug?: boolean,
+  saveMQTTData?: boolean,
 }
 
 export type DeviceDetails = {
@@ -38,6 +39,7 @@ export type AccessoryDependency = {
   history: History,
   disableLogging: boolean,
   debug: boolean,
+  saveMQTTData: boolean,
   email: string,
   auth: DeviceAuth | UserAuth,
   device?: DeviceDetails,

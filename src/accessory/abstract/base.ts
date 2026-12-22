@@ -54,6 +54,7 @@ export abstract class BaseAccessory implements MQTTListener {
       device: dependency.device,
       macAddress: data.mac_address,
       debug: dependency.debug,
+      saveData: dependency.saveMQTTData,
     };
 
     this.mqttClient = MQTT.connect(mqttDependency, this);
