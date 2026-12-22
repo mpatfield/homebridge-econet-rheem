@@ -2,7 +2,7 @@
 
 All notable changes to homebridge-econet-rheem will be documented in this file.
 
-## 1.9.0-alpha.0 ()
+## 1.9.0-alpha.1 ()
 
 ### Added
 - `Ignore Device` setting to remove individual device from HomeKit
