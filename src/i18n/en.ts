@@ -48,7 +48,7 @@ const en = {
       email: 'Email',
       enableHistory: 'History (Eve)',
       featureAlert: 'Alert Sensor',
-      featureValve: 'Valve Sensor',
+      featureValve: 'Shut-Off Valve Sensor',
       featureEnergy: 'Total Consumption (Eve)',
       featureHealth: 'Health (Eve)',
       ignore: 'Remove from HomeKit',

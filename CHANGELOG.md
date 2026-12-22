@@ -2,16 +2,18 @@
 
 All notable changes to homebridge-econet-rheem will be documented in this file.
 
-## 1.9.0-alpha.1 ()
+## 1.9.0-beta.0 ()
 
 ### Added
-- `Ignore Device` setting to remove individual device from HomeKit
-- Optionally attach a sensor (leak, contact, occupancy, or motion) for water heater alerts
-- Optionally display total/lifetime energy use in the ([Eve App](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Eve-App-Support))
-    - Note that this polls a Rheem endpoint which increases the liklihood of being rate-limited
-    - This feature is not necessary if you are using [Advanced Setup](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Advanced-Setup)
-- Optionally show compressor/element health in the ([Eve App](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Eve-App-Support))
-- Optionally attach a contact sensor for a water heater shut-off valve
+- `Ignore Device` setting to remove individual devices from HomeKit
+- Option to [create a sensor](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Advanced-Setup#features) (leak, contact, occupancy, or motion) for water heater alerts
+- Option to display [Total Consumption](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Advanced-Setup#features) use in the ([Eve App](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Eve-App-Support))
+    - Not needed if [Device Name and Active Key](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Advanced-Setup#advanced-setup-for-water-heaters) are provided
+    - ⚠️ This feature polls a Rheem endpoint which increases the liklihood of being rate-limited
+- Option to show [Compressor/Element](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Advanced-Setup#features) Health in the ([Eve App](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Eve-App-Support))
+    - ⚠️ This feature polls a Rheem endpoint which increases the liklihood of being rate-limited
+- Option to create a contact sensor for water heaters with a [shut-off valve](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Advanced-Setup#features)
+    - Not yet supported when [Device Name and Active Key](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Advanced-Setup#advanced-setup-for-water-heaters) are provided. Please [open a ticket](https://github.com/mpatfield/homebridge-econet-rheem/issues/new/choose) if you'd like to help.
 
 ### Changed
 - Replaced "Recovery Rate" with "Temperature Δ (Delta)" in ([Eve App](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Eve-App-Support))
@@ -19,7 +21,7 @@ All notable changes to homebridge-econet-rheem will be documented in this file.
 - Updated dependencies
 
 ### Notes
-- HUGE shoutout to [@ukaratay](https://github.com/sponsors/ukaratay) for adding all of the new features. Thank you!!
+- HUGE shoutout to [@ukaratay](https://github.com/sponsors/ukaratay) for adding most of the new features. Thank you!!
 - Please consider giving this plugin a ⭐️ on [GitHub](https://github.com/mpatfield/homebridge-econet-rheem) if you're finding it useful!
 
 ## 1.8.3 (2026-12-08)
