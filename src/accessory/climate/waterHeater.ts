@@ -106,10 +106,20 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
       new HealthAccessoryAddon(healthDependency, data);
     }
 
-    if (device?.featureValve === true) {
+    if (device?.featureValve === true && !this.isDeviceAuth) {
       const valveDependency = { name: this.name, setUpdateHandler: this.setUpdateHandler.bind(this), ...dependency };
       new ShutOffValveAccessoryAddon(valveDependency, data['@VALVESTATUS']?.value === 1);
+
     } else {
+      
+      if (device?.featureValve === true) {
+        this.log.warning(
+          `\nValve feature is currently unsupported with Advanced Setup.
+Please open a ticket if you'd like to help. No programming experience required.
+https://github.com/mpatfield/homebridge-econet-rheem/issues/new/choose`,
+        );
+      }
+
       ShutOffValveAccessoryAddon.cleanupUnused(dependency.platformAccessory);
     }
   }
