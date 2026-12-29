@@ -2,16 +2,16 @@
 
 All notable changes to homebridge-econet-rheem will be documented in this file.
 
-## 1.9.0-beta.0 ()
+## 1.9.0 (2026-12-28)
 
 ### Added
 - `Ignore Device` setting to remove individual devices from HomeKit
 - Option to [create a sensor](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Advanced-Setup#features) (leak, contact, occupancy, or motion) for water heater alerts
 - Option to display [Total Consumption](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Advanced-Setup#features) use in the ([Eve App](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Eve-App-Support))
     - Not needed if [Device Name and Active Key](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Advanced-Setup#advanced-setup-for-water-heaters) are provided
-    - ⚠️ This feature polls a Rheem endpoint which increases the liklihood of being rate-limited
+    - ⚠️ This feature polls a Rheem endpoint, which increases the likelihood of being rate-limited
 - Option to show [Compressor/Element](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Advanced-Setup#features) Health in the ([Eve App](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Eve-App-Support))
-    - ⚠️ This feature polls a Rheem endpoint which increases the liklihood of being rate-limited
+    - ⚠️ This feature polls a Rheem endpoint, which increases the likelihood of being rate-limited
 - Option to create a contact sensor for water heaters with a [shut-off valve](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Advanced-Setup#features)
     - Not yet supported when [Device Name and Active Key](https://github.com/mpatfield/homebridge-econet-rheem/wiki/Advanced-Setup#advanced-setup-for-water-heaters) are provided. Please [open a ticket](https://github.com/mpatfield/homebridge-econet-rheem/issues/new/choose) if you'd like to help.
 
