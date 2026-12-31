@@ -142,7 +142,7 @@ export class EconetRheemPlatform implements DynamicPlatformPlugin {
 
       let deviceAuth: DeviceAuth | undefined; 
 
-      if (device !== undefined) {
+      if (device !== undefined && DeviceAuth.hasCredentials(device)) {
 
         deviceAuth = DeviceAuth.load(equipmentData.serial_number, email);
         if (deviceAuth === undefined) {
