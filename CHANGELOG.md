@@ -2,6 +2,14 @@
 
 All notable changes to homebridge-econet-rheem will be documented in this file.
 
+## 1.9.1 (2026-12-31)
+
+### Fixed
+- Errors when enabling features without providing Device Name and Active Key
+
+### Notes
+- Please consider giving this plugin a ⭐️ on [GitHub](https://github.com/mpatfield/homebridge-econet-rheem) if you're finding it useful!
+
 ## 1.9.0 (2026-12-28)
 
 ### Added
