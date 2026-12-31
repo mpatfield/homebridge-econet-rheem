@@ -1,4 +1,4 @@
-import { DeviceTokenData, UserTokenData } from './types.js';
+import { DeviceDetails, DeviceTokenData, UserTokenData } from './types.js';
 
 import { Properties } from '../tools/properties.js';
 import { DAY } from '../tools/time.js';
@@ -73,6 +73,10 @@ export class DeviceAuth extends Auth {
 
   get token(): string {
     return this.data.deviceToken;
+  }
+
+  static hasCredentials(device: DeviceDetails): boolean {
+    return !!device.deviceName && !!device.activeKey;
   }
 
   static save(serialNumber: string, data: DeviceTokenData, encryptionKey: string): DeviceAuth {
