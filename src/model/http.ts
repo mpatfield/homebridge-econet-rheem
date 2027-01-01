@@ -32,6 +32,10 @@ const DYNAMIC_ACTION_URL = `${BASE_URL_V1}/code/${CLEARBLADE_KEY}/dynamicAction`
 const ENERGY_USAGE_POLL_INTERVAL = 30 * MINUTE;
 const HEALTH_POLL_INTERVAL = 6 * HOUR;
 
+const STATUS_POLL_INTERVAL = 15 * MINUTE;
+const STATUS_POLL_INTERVAL_ALERT = 2 * MINUTE; // while there is an alert or the valve is closed
+const STATUS_ALERT_DELAY = 30 * SECOND; // gives the valve time to finish moving
+
 const HTTP_TIMEOUT = 10 * SECOND;
 
 const HTTP_RETRY_CODES = [
@@ -400,5 +404,63 @@ export class EconetApi {
         onUpdate(updatedData);
       }
     });
+  }
+
+  /**
+   * Rheem doesn't reliably push `@ALERTCOUNT` and `@VALVESTATUS` changes over MQTT, so re-read them over HTTP.
+   * `onUpdate` returns true if the status needs attention, which makes the next check happen sooner.
+   * Returns a function that requests a check shortly, e.g. after an alert arrives over MQTT.
+   */
+  public static watchStatus(equipmentData: EquipmentData, onUpdate: (data: EquipmentData) => boolean): () => void {
+    return EconetApi.instance?.watchStatus(equipmentData, onUpdate) ?? (() => {});
+  }
+
+  private watchStatus(equipmentData: EquipmentData, onUpdate: (data: EquipmentData) => boolean): () => void {
+
+    const signal = this.abortController.signal;
+
+    let timeout: NodeJS.Timeout | undefined;
+    let isUpdating = false;
+    let checkAgain = false;
+    let needsAttention = false; // kept if a check fails, so a failure during an alert is retried soon
+
+    const schedule = (delay: number, tick: () => (Promise<void>)) => {
+      clearTimeout(timeout);
+      if (!signal.aborted) {
+        timeout = setTimeout(tick, delay);
+      }
+    };
+
+    const update = async () => {
+
+      isUpdating = true;
+      try {
+        const latest = (await this.getLocations())?.find( (data) => data.serial_number === equipmentData.serial_number);
+        if (latest !== undefined && !signal.aborted) {
+          needsAttention = onUpdate(latest);
+        }
+      } catch (err) {
+        this.log.warning(`${this.watchStatus.name}() —`, (err as Error).message);
+      } finally {
+        isUpdating = false;
+      }
+
+      const delay = checkAgain ? STATUS_ALERT_DELAY : needsAttention ? STATUS_POLL_INTERVAL_ALERT : STATUS_POLL_INTERVAL;
+      checkAgain = false;
+      schedule(delay, update);
+    };
+
+    signal.addEventListener('abort', () => clearTimeout(timeout), { once: true });
+
+    schedule(STATUS_POLL_INTERVAL, update);
+
+    return () => {
+      needsAttention = true;
+      if (isUpdating) {
+        checkAgain = true;
+      } else {
+        schedule(STATUS_ALERT_DELAY, update);
+      }
+    };
   }
 }

@@ -121,11 +121,13 @@ export type ThermostatData = EquipmentData & {
   '@DEADBAND'?: NumberValue,
 }
 
+export type ValveStatus = NumberValue & { title?: string };
+
 export type WaterHeaterData = EquipmentData & {
   '@RUNNING'?: string,
   '@ENABLED'?: NumberValue,
   '@TANK'?: NumberValue,
   '@COMBUSTION'?: NumberValue,
-  '@VALVESTATUS'?: NumberValue,
+  '@VALVESTATUS'?: ValveStatus,
   '@HOTWATER'?: string;
 }
