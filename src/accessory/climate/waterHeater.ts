@@ -31,6 +31,8 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
 
   private lastTemperatureEntry?: TemperatureEntry;
 
+  private onAlertMessage?: () => void;
+
   constructor(dependency: AccessoryDependency, data: WaterHeaterData) {
     super(dependency, data, TemperatureDefaults(DEFAULT_SETPOINT, DEFAULT_LOWER_LIMIT, DEFAULT_UPPER_LIMIT));
 
@@ -112,7 +114,7 @@ export class WaterHeaterAccessory extends TemperatureControlAccessory {
 
     if (device?.featureValve === true && !this.isDeviceAuth) {
       const valveDependency = { name: this.name, setUpdateHandler: this.setUpdateHandler.bind(this), ...dependency };
-      new ShutOffValveAccessoryAddon(valveDependency, data['@VALVESTATUS']?.value === 1);
+      new ShutOffValveAccessoryAddon(valveDependency, data['@VALVESTATUS']);
 
     } else {
       
@@ -125,6 +127,36 @@ https://github.com/mpatfield/homebridge-econet-rheem/issues/new/choose`,
       }
 
       ShutOffValveAccessoryAddon.cleanupUnused(dependency.platformAccessory);
+    }
+
+    if (!this.isDeviceAuth && (device?.featureAlert !== undefined || device?.featureValve === true)) {
+      this.watchStatus(data);
+    }
+  }
+
+  private watchStatus(data: WaterHeaterData) {
+
+    const checkSoon = EconetApi.watchStatus(data, (latest: WaterHeaterData) => {
+
+      const alertCount = latest['@ALERTCOUNT'];
+      const valveStatus = latest['@VALVESTATUS'];
+
+      this.notifyUpdateHandlers({
+        ...(alertCount !== undefined && { [MQTTKey.ALERT_COUNT_U]: alertCount }),
+        ...(valveStatus !== undefined && { [MQTTKey.VALVE_STATUS_U]: valveStatus }),
+      });
+
+      return (alertCount ?? 0) > 0 || (valveStatus !== undefined && !ShutOffValveAccessoryAddon.isOpen(valveStatus));
+    });
+
+    this.onAlertMessage = checkSoon;
+  }
+
+  public override mqttMessageReceived(message: Parameters<TemperatureControlAccessory['mqttMessageReceived']>[0]): void {
+    super.mqttMessageReceived(message);
+
+    if (message.serial_number === this.identifier && message[MQTTKey.ALERT_COUNT_U] !== undefined) {
+      this.onAlertMessage?.();
     }
   }
 
